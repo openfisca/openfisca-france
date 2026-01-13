@@ -52,7 +52,7 @@ values:
     value: 9.75
 metadata:
   short_label: Montant plein Mayotte
-  last_value_still_valid_on: "2024-03-12"
+  last_value_still_valid_on: "2026-01-12"
   label_en: Special UI scheme
   unit: currency
   reference:
