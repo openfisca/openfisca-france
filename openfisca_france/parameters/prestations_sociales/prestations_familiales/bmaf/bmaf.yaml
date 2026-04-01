@@ -189,7 +189,7 @@ values:
   2026-04-01:
     value: 478.16
 metadata:
-  last_value_still_valid_on: "2026-02-23"
+  last_value_still_valid_on: "2026-04-01"
   label_en: Monthly basis for the computation of family allowances (BMAF)
   ipp_csv_id: bmaf
   unit: currency
@@ -452,8 +452,8 @@ metadata:
       title: Instruction interministérielle N° DSS/2A/2C/2025/32 du 7 mars 2025
       href: https://sante.gouv.fr/fichiers/bo/2025/2025.6.sante.pdf#page=9
     2026-04-01:
-      title: Instruction interministérielle n° DSS/2B/2026/46 du 20 mars 2026 relative à la revalorisation au 1er avril 2026 des prestations familiales servies en métropole, DOM, Saint-Barthélemy, Saint-Martin et Mayotte.
-      href: https://bulletins-officiels.social.gouv.fr/sites/textes-officiels/files/2026-03/SFHS2607952J.pdf
+      title: Instruction interministérielle n° DSS/2A/2026/36 du 26 mars 2026
+      href: https://bulletins-officiels.social.gouv.fr/instruction-interministerielle-ndeg-dss2a202636-du-26-mars-2026-relative-levolution-des-pensions-dinvalidite-de-lallocation-supplementaire-dinvalidite-de-la-majoration-pour-aide-constante-dune-tierce-personne-des-prestations-versees-au-titre-d
   official_journal_date:
     1946-07-01: "1946-08-23"
     1947-02-01: "1947-04-06"
