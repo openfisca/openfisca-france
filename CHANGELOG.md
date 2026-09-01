@@ -1,5 +1,41 @@
 # Changelog
 
+### 176.1.9 [#2807](https://github.com/openfisca/openfisca-france/pull/2807)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : Toutes.
+* Zones impactées :
+    - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+    - Corrige inexactitude dom vs outer-mer calcul loyer référence aide logement
+
+### 176.1.8 [#2806](https://github.com/openfisca/openfisca-france/pull/2806)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+  - Corrige définition rapport loyers
+
+### 176.1.7 [#2805](https://github.com/openfisca/openfisca-france/pull/2805)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : Avant 2023.
+* Zones impactées :
+  - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+  - Majoration personnes à charge outre mer jusqu'au 01/01/2023
+
+### 176.1.6 [#2804](https://github.com/openfisca/openfisca-france/pull/2804)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+  - Outre-mer oubliés dans le calcul de loyer plafond
+
 ### 176.1.5 [#2771](https://github.com/openfisca/openfisca-france/pull/2771/)
 
 * Evolution du systeme socio-fiscal
