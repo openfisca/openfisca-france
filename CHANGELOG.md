@@ -1,5 +1,29 @@
 # Changelog
 
+## 176.1.0 [#XXXX](https://github.com/openfisca/openfisca-france/pull/XXXX)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 04/05/2026.
+* Zones impactées :
+  - `openfisca_france/parameters/prestations_sociales/education/alimentation/montant_repas_non_boursier.yaml`
+* Détails :
+  - Le repas au Crous à 1 € est désormais accessible à tous les étudiants, qu'ils soient boursiers ou non, depuis le 04/05/2026 : mise à jour du montant du repas pour les étudiants non-boursiers, qui passe de 3,30 € à 1 €.
+
+### 176.0.10 [#2763](https://github.com/openfisca/openfisca-france/pull/2763)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/02/2023.
+* Zones impactées :
+  - `openfisca_france/model/revenus/remplacement/are.py`
+  - `openfisca_france/model/revenus/activite/salarie.py`
+  - `openfisca_france/parameters/chomage/allocations_assurance_chomage/are/`
+  - `tests/chomage/are.yaml`
+* Détails :
+  - Modélisation de l'Allocation de Retour à l'Emploi (ARE) : éligibilité à l'ouverture de droits, durée d'indemnisation (brute, nette, avec coefficient de conjoncture), calcul du SJR et de la PRC, allocation journalière super brute et brute (taux plein et dégressif), prélèvements sociaux (PRC, CSG déductible, CSG non déductible, CRDS), allocation nette journalière et mensuelle.
+  - Ajout des variables `fin_dernier_contrat`, `motif_fin_contrat`, `motif_fin_dernier_contrat` dans `salarie.py`.
+  - Ajout de paramètres ARE dans `parameters/chomage/allocations_assurance_chomage/are/`.
+  - Ajout de 6 tests dans `tests/chomage/are.yaml`.
+
 ### 176.0.9 [#2799](https://github.com/openfisca/openfisca-france/pull/2799)
 
 * Changement mineur.
