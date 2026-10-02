@@ -15,7 +15,7 @@
 ### 176.1.4 [#2806](https://github.com/openfisca/openfisca-france/pull/2806)
 
 * Évolution du système socio-fiscal.
-* Périodes concernées : toutes.
+* Périodes concernées : Avant 2023.
 * Zones impactées :
   - `openfisca_france/model/prestations/aides_logement.py`
 * Détails:
