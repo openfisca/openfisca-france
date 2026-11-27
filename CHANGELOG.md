@@ -172,14 +172,17 @@
 * Ces changements :
   - corrigent ou ameliorent un calcul deja existant.
 
-### 176.1.4 [#2806](https://github.com/openfisca/openfisca-france/pull/2806)
+### 176.1.4 [#2779](https://github.com/openfisca/openfisca-france/pull/2779)
 
 * Évolution du système socio-fiscal.
-* Périodes concernées : Avant 2023.
+* Périodes concernées : à partir du 01/01/2019
 * Zones impactées :
-  - `openfisca_france/model/prestations/aides_logement.py`
-* Détails:
-  - Corrige définition rapport loyers
+    - `openfisca_france/prestations/aides_logement`
+    - `tests/formulas/aides_logement`
+* Détails :
+    - arrondi de la CRDS au centime d'euro inférieur
+    - arrondi de l'AL à l'euro inférieur
+    - annulation de la CRDS à Saint-Pierre-et-Miquelon
 
 ### 176.1.3 [#2824](https://github.com/openfisca/openfisca-france/pull/2824)
 
@@ -192,14 +195,17 @@
 * Détails :
   - Met à jour le taux d'appel de cotisation IRCANTEC et les taux appelés
 
-### 176.1.2 [#2804](https://github.com/openfisca/openfisca-france/pull/2804)
+### 176.1.2 [#2810](https://github.com/openfisca/openfisca-france/pull/2810)
 
 * Évolution du système socio-fiscal.
-* Périodes concernées : toutes.
+* Périodes concernées : à partir du 01/06/2026.
 * Zones impactées :
-  - `openfisca_france/model/prestations/aides_logement.py`
-* Détails:
-  - Outre-mer oubliés dans le calcul de loyer plafond
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/smic_reference.yaml`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/allegements.py`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/index.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/plafond.yaml`
+* Détails :
+  - Correction du smic pris en compte dans la réduction générale : le SMIC a été revalorisé en juin 2026, mais le décret n° 2026-509 prévoit que, pour le calcul de la réduction générale au titre de 2026, le SMIC à retenir reste celui applicable au 1er janvier 2026.
 
 
 ### 176.1.1 [#2809](https://github.com/openfisca/openfisca-france/pull/2809)
