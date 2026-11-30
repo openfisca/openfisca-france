@@ -1,5 +1,13 @@
 # Changelog
 
+### 177.1.6 [#2846](https://github.com/openfisca/openfisca-france/pull/2846)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées : `openfisca_france/model/prestations/minima_sociaux/aah.py`.
+* Détails :
+  - L'AAH prenait en compte le salaire et le chômage net dans son calcul alors que l'article [R821-4](www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054333572) du Code de la sécurité sociale indique que les ressources à prendre en compte sont les revenus nets catégoriels soumis à l'impôt sur le revenu.
+
 ### 177.1.5 [#2852](https://github.com/openfisca/openfisca-france/pull/2852)
 
 * Évolution du système socio-fiscal.
