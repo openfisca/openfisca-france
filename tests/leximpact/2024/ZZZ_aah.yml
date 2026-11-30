@@ -375,7 +375,7 @@ output:
         2024-11: 7825.64
         2024-12: 7825.64
       prestations_sociales:
-        2024: 13591.48
+        2024: 13588.48
       rsa_base_ressources:
         2024-01: 1445.69
         2024-02: 1446.48
@@ -400,9 +400,9 @@ output:
   menages:
     logement_principal_n_1:
       niveau_de_vie:
-        2024: 21984.04
+        2024: 21981.04
       revenu_disponible:
-        2024: 21984.04
+        2024: 21981.04
       unites_consommation:
         2024: 1
       zone_apl:
