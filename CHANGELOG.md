@@ -1,5 +1,13 @@
 # Changelog
 
+### 177.1.5 [#2852](https://github.com/openfisca/openfisca-france/pull/2852)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/12/2026
+* Zones impactées : `openfisca_france/parameters/marche_travail/salaire_minimum/smic`.
+* Détails :
+  - Met à jour le montant du SMIC suite à la revalorisation du 1e décembre 2026
+
 ### 177.1.4 [#2841](https://github.com/openfisca/openfisca-france/pull/2841)
 
 * Évolution du système socio-fiscal.
