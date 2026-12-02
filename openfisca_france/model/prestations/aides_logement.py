@@ -95,11 +95,9 @@ class aide_logement_montant(Variable):
 
     def formula(famille, period):
         aide_logement_montant_brut = famille('aide_logement_montant_brut_crds', period)
-        aide_logement_montant_brut_centimes = 100 * aide_logement_montant_brut
         crds_logement = famille('crds_logement', period)
 
-        # Arrondi à l'euro inférieur du montant net de CRDS
-        aide_logement_montant_net_arrondi = floor(aide_logement_montant_brut_centimes / 100 + crds_logement)
+        aide_logement_montant_net = aide_logement_montant_brut + crds_logement
 
         # De 2022 à 2025, l'AL à Saint-Pierre-et-Miquelon s'aligne progressivement sur les montants en vigueur en métropole
         # Décret n° 2021-1750 du 21 décembre 2021, art. 7
@@ -114,9 +112,9 @@ class aide_logement_montant(Variable):
             1,
             )
 
-        montant = aide_logement_montant_net_arrondi * coefficient
+        montant = round_(aide_logement_montant_net * coefficient, 2)
 
-        return floor(montant)
+        return montant
 
 
 class aide_logement_montant_brut_crds(Variable):
@@ -1818,17 +1816,12 @@ class crds_logement(Variable):
 
     def formula(famille, period, parameters):
         aide_logement_montant_brut = famille('aide_logement_montant_brut_crds', period)
-        aide_logement_montant_brut_centimes = 100 * aide_logement_montant_brut
         crds = parameters(period).prelevements_sociaux.contributions_sociales.crds
-
-        # La CRDS est arrondie au centime d'euro inférieur
-        # https://www.ecologie.gouv.fr/sites/default/files/documents/Brochure-bareme-2024-APL.pdf (p59)
-        crds_arrondie = floor(aide_logement_montant_brut_centimes * crds) / 100
 
         # La CRDS n'est pas applicable à Saint-Pierre-et-Miquelon
         # https://www.services-fiscaux975.fr/fr/38.html
         residence_saint_pierre_et_miquelon = famille.demandeur.menage('residence_saint_pierre_et_miquelon', period)
-        return where(residence_saint_pierre_et_miquelon, 0, -crds_arrondie)
+        return where(residence_saint_pierre_et_miquelon, 0, -aide_logement_montant_brut * crds)
 
 
 class TypesZoneApl(Enum):
