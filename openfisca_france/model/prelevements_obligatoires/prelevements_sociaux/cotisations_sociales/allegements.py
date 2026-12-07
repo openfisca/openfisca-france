@@ -705,3 +705,322 @@ def compute_allegement_progressif(individu, period, parameters, variable_name, c
 def taux_exo_cice(assiette_allegement, smic_proratise, cice):
     taux_cice = ((assiette_allegement / (smic_proratise + 1e-16)) <= cice.plafond_smic) * cice.taux
     return taux_cice
+
+
+def _allegement_general_taux_repartition(individu, period, parameters):
+    '''Taux couverts servant a ventiler la reduction generale.'''
+    parameter_period = (
+        period
+        if period.start.year <= 2026
+        else period.this_year.start.offset(-1, 'day')
+        )
+    params = parameters(parameter_period)
+    effectif_entreprise = individu('effectif_entreprise', period)
+    params_allegement = (
+        params.prelevements_sociaux.reductions_cotisations_sociales.allegement_general.ensemble_des_entreprises
+        )
+
+    if period.start.year >= 2026:
+        seuil_effectif = params_allegement.seuil_taille_entreprise
+        taux_delta = where(
+            effectif_entreprise < seuil_effectif,
+            params_allegement.t_delta_petites_entreprises,
+            params_allegement.t_delta_grandes_entreprises,
+            )
+        taux_maximal = params_allegement.t_min + taux_delta
+        ajustement_mmid = 0
+        ajustement_famille = 0
+    else:
+        seuil_effectif = 50
+        taux_maximal = where(
+            effectif_entreprise < seuil_effectif,
+            params_allegement.entreprises_de_moins_de_50_salaries,
+            params_allegement.entreprises_de_50_salaries_et_plus,
+            )
+        # Avant la RGDU, les bandeaux maladie et famille etaient des dispositifs
+        # distincts : seule la cotisation au taux reduit entrait dans Fillon.
+        ajustement_mmid = -0.06
+        ajustement_famille = -0.018
+
+    taux_fnal = where(effectif_entreprise < seuil_effectif, 0.001, 0.005)
+    taux = {
+        'mmid': params.prelevements_sociaux.cotisations_securite_sociale_regime_general.mmid.employeur.maladie.rates[
+            0
+            ]
+        + ajustement_mmid,
+        'vieillesse': (
+            params.prelevements_sociaux.cotisations_securite_sociale_regime_general.cnav.employeur.vieillesse_plafonnee.rates[
+                0
+                ]
+            + params.prelevements_sociaux.cotisations_securite_sociale_regime_general.cnav.employeur.vieillesse_deplafonnee.rates[
+                0
+                ]
+            ),
+        'csa': params.prelevements_sociaux.cotisations_securite_sociale_regime_general.csa.employeur.csa.rates[
+            0
+            ],
+        'famille': params.prelevements_sociaux.cotisations_securite_sociale_regime_general.famille.employeur.famille.rates[
+            0
+            ]
+        + ajustement_famille,
+        'agirc_arrco': params.prelevements_sociaux.regimes_complementaires_retraite_secteur_prive.agirc_arrco.employeur.agirc_arrco.rates[
+            0
+            ],
+        'ceg': params.prelevements_sociaux.regimes_complementaires_retraite_secteur_prive.ceg.employeur.ceg.rates[
+            0
+            ],
+        'chomage': params.prelevements_sociaux.cotisations_regime_assurance_chomage.chomage.employeur.chomage.rates[
+            0
+            ],
+        'fnal': taux_fnal,
+        }
+    # L'AT-MP mutualise est le residuel du coefficient maximal. Cela evite de
+    # dupliquer dans cette extension un taux deja defini par la RGDU.
+    taux['accident_du_travail'] = taux_maximal - sum(taux.values())
+    return taux, taux_maximal
+
+
+def _allegement_general_part(individu, period, parameters, part):
+    allegement_general = individu('allegement_general', period)
+    taux, taux_maximal = _allegement_general_taux_repartition(
+        individu, period, parameters
+        )
+    return round_(allegement_general * taux[part] / taux_maximal, decimals=2)
+
+
+class allegement_general_mmid_employeur(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part MMID'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(individu, period, parameters, 'mmid')
+
+
+class mmid_employeur_net_allegement_general(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Cotisation maladie versée après allègement'
+    reference = 'https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-cotisation-maladie---maternit.html'
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        mmid_employeur = individu('mmid_employeur', period)
+        allegement_general_mmid_employeur = individu(
+            'allegement_general_mmid_employeur', period
+            )
+        return min_(0, mmid_employeur + allegement_general_mmid_employeur)
+
+
+class allegement_general_vieillesse_employeur(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part vieillesse employeur'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(individu, period, parameters, 'vieillesse')
+
+
+class vieillesse_employeur_net_allegement(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Cotisation vieillesse versée après allègement'
+    reference = 'https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-cotisation-maladie---maternit.html'
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        vieillesse_employeur = individu('vieillesse_employeur', period)
+        allegement_general_vieillesse_employeur = individu(
+            'allegement_general_vieillesse_employeur', period
+            )
+        return min_(0, vieillesse_employeur + allegement_general_vieillesse_employeur)
+
+
+class allegement_general_csa(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part contribution solidarité autonomie'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(individu, period, parameters, 'csa')
+
+
+class contribution_solidarite_autonomie_net_allegement(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Cotisation CSA versée après allègement'
+    reference = 'https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-cotisation-maladie---maternit.html'
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        contribution_solidarite_autonomie = individu(
+            'contribution_solidarite_autonomie', period
+            )
+        allegement_general_csa = individu('allegement_general_csa', period)
+        return min_(0, contribution_solidarite_autonomie + allegement_general_csa)
+
+
+class allegement_general_famille(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part famille'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(individu, period, parameters, 'famille')
+
+
+class famille_net_allegement_general(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Cotisation famille versée après allègement général'
+    reference = 'https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-cotisation-maladie---maternit.html'
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        famille = individu('famille', period)
+        allegement_general_famille = individu('allegement_general_famille', period)
+        return min_(0, famille + allegement_general_famille)
+
+
+class allegement_general_agirc_arrco(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part Agirc-Arrco'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(individu, period, parameters, 'agirc_arrco')
+
+
+class agirc_arrco_employeur_net_allegement(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Cotisation Agirc arrco versée après allègement'
+    reference = 'https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-cotisation-maladie---maternit.html'
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        agirc_arrco_employeur = individu('agirc_arrco_employeur', period)
+        allegement_general_agirc_arrco = individu(
+            'allegement_general_agirc_arrco', period
+            )
+        return min_(0, agirc_arrco_employeur + allegement_general_agirc_arrco)
+
+
+class allegement_general_ceg(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part CEG'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(individu, period, parameters, 'ceg')
+
+
+class contribution_equilibre_general_employeur_net_allegement(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Cotisation CEG versée après allègement'
+    reference = 'https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-cotisation-maladie---maternit.html'
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        contribution_equilibre_general_employeur = individu(
+            'contribution_equilibre_general_employeur', period
+            )
+        allegement_general_ceg = individu('allegement_general_ceg', period)
+        return min_(
+            0, contribution_equilibre_general_employeur + allegement_general_ceg
+            )
+
+
+class allegement_general_chomage(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part chômage'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(individu, period, parameters, 'chomage')
+
+
+class cotisations_employeur_assurance_chomage_net_allegement(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Cotisation chomage versée après allègement'
+    reference = 'https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-cotisation-maladie---maternit.html'
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        cotisations_employeur_assurance_chomage = individu(
+            'cotisations_employeur_assurance_chomage', period
+            )
+        allegement_general_chomage = individu('allegement_general_chomage', period)
+        return min_(
+            0, cotisations_employeur_assurance_chomage + allegement_general_chomage
+            )
+
+
+class allegement_general_fnal(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part Fnal'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(individu, period, parameters, 'fnal')
+
+
+class allegement_general_accident_du_travail(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Réduction générale part AT-MP'
+    definition_period = MONTH
+    calculate_output = calculate_output_add
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        return _allegement_general_part(
+            individu, period, parameters, 'accident_du_travail'
+            )
+
+
+class fnal_net_allegement(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Cotisation Fnal versée après allègement'
+    reference = 'https://www.urssaf.fr/portail/home/employeur/calculer-les-cotisations/les-taux-de-cotisations/la-cotisation-maladie---maternit.html'
+    definition_period = MONTH
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        fnal = individu('fnal', period)
+        allegement_general_fnal = individu('allegement_general_fnal', period)
+        return min_(0, fnal + allegement_general_fnal)
