@@ -1,5 +1,13 @@
 # Changelog
 
+### 177.1.7 [#2853](https://github.com/openfisca/openfisca-france/pull/2853)
+
+* Correction d'un crash.
+* Périodes concernées : à partir du 01/12/2026.
+* Zones impactées : `openfisca_france/parameters/marche_travail/salaire_minimum/smic/smic_b_horaire.yaml`.
+* Détails :
+  - Corrige typo de tiret
+
 ### 177.1.6 [#2846](https://github.com/openfisca/openfisca-france/pull/2846)
 
 * Évolution du système socio-fiscal.
