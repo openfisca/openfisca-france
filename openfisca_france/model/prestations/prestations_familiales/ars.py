@@ -1,4 +1,4 @@
-from numpy import logical_not as not_
+from numpy import floor, logical_not as not_
 
 from openfisca_core.periods import Period
 
@@ -50,8 +50,16 @@ class ars(Variable):
             )
         enf_lycee = enf_lycee_moins_18_ans_decembre + enf_lycee_eligible_18_ans_decembre
 
-        # Plafond en fonction du nb d'enfants A CHARGE (Cf. article R543)
-        ars_plaf_res = ars.ars_plaf.plafond_ressources * (1 + af_nbenf * ars.ars_plaf.majoration_par_enf_supp)
+        # Plafond en fonction du nb d'enfants A CHARGE (Cf. article R543-5)
+        # Le CSS énonce une majoration de 30 % par enfant, mais les arrêtés annuels publient ce
+        # montant arrondi à l'euro (arrêté du 22 décembre 2023, art. 3 : 20 878 € majoré de
+        # 6 263 € par enfant à charge). L'arrondi porte sur la majoration, jamais sur le plafond
+        # total : 20 878 + 2 × 6 263 = 33 404 €, quand arrondir 20 878 × 1,6 donnerait 33 405 €.
+        # Il se fait au plus proche, les demi-euros vers le haut : en 2022, 19 515 × 30 % =
+        # 5 854,50 € est publié 5 855 €, alors que numpy.round arrondirait au pair (5 854 €).
+        plafond_ars = ars.ars_plaf
+        majoration_par_enfant = floor(plafond_ars.plafond_ressources * plafond_ars.majoration_par_enf_supp + 0.5)
+        ars_plaf_res = plafond_ars.plafond_ressources + af_nbenf * majoration_par_enfant
 
         arsbase = bmaf * (
             ars.ars_m.taux_primaire * enf_primaire

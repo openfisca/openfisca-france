@@ -1,0 +1,71 @@
+- name: "Un enfant, ressources au-dessus du plafond publié (20 878 + 6 263 = 27 141 €) mais sous le plafond non arrondi (27 141,40 €)"
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    familles:
+      famille:
+        parents: [parent1]
+        enfants: [enfant1]
+        prestations_familiales_base_ressources:
+          2024-01: 27141.20
+    individus:
+      parent1:
+        date_naissance:
+          ETERNITY: 1990-01-01
+      enfant1:
+        date_naissance:
+          ETERNITY: 2014-05-15
+  output:
+    familles:
+      famille:
+        ars:
+          2024: 418.29
+
+- name: "Deux enfants, ressources au-dessus du plafond publié (33 404 €) mais sous le plafond non arrondi (33 404,80 €)"
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    familles:
+      famille:
+        parents: [parent1]
+        enfants: [enfant1, enfant2]
+        prestations_familiales_base_ressources:
+          2024-01: 33404.40
+    individus:
+      parent1:
+        date_naissance:
+          ETERNITY: 1990-01-01
+      enfant1:
+        date_naissance:
+          ETERNITY: 2014-05-15
+      enfant2:
+        date_naissance:
+          ETERNITY: 2012-05-15
+  output:
+    familles:
+      famille:
+        ars:
+          2024: 859.67
+
+- name: "Un enfant, ressources sous le plafond publié : montant plein, inchangé par l'arrondi"
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    familles:
+      famille:
+        parents: [parent1]
+        enfants: [enfant1]
+        prestations_familiales_base_ressources:
+          2024-01: 27000
+    individus:
+      parent1:
+        date_naissance:
+          ETERNITY: 1990-01-01
+      enfant1:
+        date_naissance:
+          ETERNITY: 2014-05-15
+  output:
+    familles:
+      famille:
+        ars:
+          2024: 418.49
