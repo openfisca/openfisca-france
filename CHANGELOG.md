@@ -1,5 +1,28 @@
 # Changelog
 
+### 177.1.8 [#2854](https://github.com/openfisca/openfisca-france/pull/2854)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `openfisca_france/model/prestations/prestations_familiales/ars.py`
+  - `tests/formulas/ars_plafond_arrondi.yaml`
+* Détails :
+  - Le plafond de ressources de l'allocation de rentrée scolaire est majoré, par enfant à
+    charge, du montant arrondi à l'euro que publie l'arrêté annuel (CSS, art. R. 543-5 ;
+    arrêté du 22 décembre 2023, art. 3 : 20 878 € majoré de 6 263 € par enfant). La formule
+    appliquait la majoration de 30 % sans arrondi, soit un plafond supérieur de 0,40 € par
+    enfant : 27 141,40 € au lieu de 27 141 € pour un enfant, 39 668,20 € au lieu de 39 667 €
+    pour trois.
+  - L'arrondi porte sur la majoration et non sur le plafond total : 20 878 + 2 × 6 263 =
+    33 404 €, quand arrondir 20 878 × 1,6 donnerait 33 405 €. Il se fait au plus proche, les
+    demi-euros vers le haut (2022 : 19 515 × 30 % = 5 854,50 €, publié 5 855 €).
+  - Conséquence pratique : lorsqu'une famille dépasse le plafond de moins d'un euro par
+    enfant, l'allocation différentielle (CSS, art. R. 543-6-1) diminue de ce dépassement
+    exactement, au lieu de rester au montant plein. L'écart est de quelques dizaines de
+    centimes ; il cesse au-delà du dépassement d'un euro par enfant.
+  - Cas de reproduction (2024, un enfant de 10 ans, base ressources 27 141,20 €) : `ars`
+    vaut désormais 418,29 € au lieu de 418,49 €.
 ### 177.1.7 [#2853](https://github.com/openfisca/openfisca-france/pull/2853)
 
 * Correction d'un crash.
