@@ -924,7 +924,13 @@ class plafond_securite_sociale(Variable):
         # que le salarié a été présent de jours calendaires. Source urssaf.fr "L’assiette maximale"
         # calcul du nombre de jours calendaires de présence du salarié
         nombre_jours_calendaires = individu('nombre_jours_calendaires', period)
-        plafond = plafond * (min_(nombre_jours_calendaires, 30) / 30)
+        contrat_de_travail_debut = individu('contrat_de_travail_debut', period)
+        contrat_de_travail_fin = individu('contrat_de_travail_fin', period)
+        debut_mois = datetime64(period.start.offset('first-of', 'month'))
+        fin_mois = datetime64(period.start.offset('last-of', 'month'))
+        mois_complet = (contrat_de_travail_debut <= debut_mois) * (contrat_de_travail_fin >= fin_mois)
+        jours_presence_plafond = max_(min_(nombre_jours_calendaires, 30), 30 * mois_complet)
+        plafond = plafond * (jours_presence_plafond / 30)
 
         # "Ce rapport ne peut pas conduire à un résultat supérieur à la valeur mensuelle du plafond de sécurité sociale."
         # Source : https://boss.gouv.fr/portail/accueil/regles-dassujettissement/assiette-generale.html#titre-chapitre-6---le-plafond-de-la-se-section-2---determination-de-las-a-principe-de-lajustement-a-due-2-salaries-a-temps-partiel
@@ -947,7 +953,13 @@ class plafond_securite_sociale(Variable):
         # que le salarié a été présent de jours calendaires. Source urssaf.fr "L’assiette maximale"
         # calcul du nombre de jours calendaires de présence du salarié
         nombre_jours_calendaires = individu('nombre_jours_calendaires', period)
-        plafond = plafond * (min_(nombre_jours_calendaires, 30) / 30)
+        contrat_de_travail_debut = individu('contrat_de_travail_debut', period)
+        contrat_de_travail_fin = individu('contrat_de_travail_fin', period)
+        debut_mois = datetime64(period.start.offset('first-of', 'month'))
+        fin_mois = datetime64(period.start.offset('last-of', 'month'))
+        mois_complet = (contrat_de_travail_debut <= debut_mois) * (contrat_de_travail_fin >= fin_mois)
+        jours_presence_plafond = max_(min_(nombre_jours_calendaires, 30), 30 * mois_complet)
+        plafond = plafond * (jours_presence_plafond / 30)
 
         # "Ce rapport ne peut pas conduire à un résultat supérieur à la valeur mensuelle du plafond de sécurité sociale."
         # Source : https://boss.gouv.fr/portail/accueil/regles-dassujettissement/assiette-generale.html#titre-chapitre-6---le-plafond-de-la-se-section-2---determination-de-las-a-principe-de-lajustement-a-due-2-salaries-a-temps-partiel
