@@ -1,7 +1,5 @@
 import logging
 
-from numpy import datetime64
-
 from openfisca_france.model.base import *
 from openfisca_france.model.prelevements_obligatoires.prelevements_sociaux.cotisations_sociales.base import (
     apply_bareme, apply_bareme_for_relevant_type_sal)
@@ -919,20 +917,14 @@ class plafond_securite_sociale(Variable):
 
         plafond = plafond_temps_plein * quotite
 
-        # 2) Proratisation pour mois incomplet selon la méthode des 30èmes
+        # Jusqu'au 31 décembre 2017, proratisation pour mois incomplet selon la méthode des 30èmes.
 
         # Pour les salariés entrés ou sortis en cours de mois,
         # le plafond applicable est égal à autant de trentièmes du plafond mensuel
         # que le salarié a été présent de jours calendaires. Source urssaf.fr "L’assiette maximale"
         # calcul du nombre de jours calendaires de présence du salarié
         nombre_jours_calendaires = individu('nombre_jours_calendaires', period)
-        contrat_de_travail_debut = individu('contrat_de_travail_debut', period)
-        contrat_de_travail_fin = individu('contrat_de_travail_fin', period)
-        debut_mois = datetime64(period.start.offset('first-of', 'month'))
-        fin_mois = datetime64(period.start.offset('last-of', 'month'))
-        mois_complet = (contrat_de_travail_debut <= debut_mois) * (contrat_de_travail_fin >= fin_mois)
-        jours_presence_plafond = max_(min_(nombre_jours_calendaires, 30), 30 * mois_complet)
-        plafond = plafond * (jours_presence_plafond / 30)
+        plafond = plafond * (min_(nombre_jours_calendaires, 30) / 30)
 
         # "Ce rapport ne peut pas conduire à un résultat supérieur à la valeur mensuelle du plafond de sécurité sociale."
         # Source : https://boss.gouv.fr/portail/accueil/regles-dassujettissement/assiette-generale.html#titre-chapitre-6---le-plafond-de-la-se-section-2---determination-de-las-a-principe-de-lajustement-a-due-2-salaries-a-temps-partiel
@@ -941,6 +933,21 @@ class plafond_securite_sociale(Variable):
 
         return plafond
 
+    def formula_2018_01_01(individu, period, parameters):
+        plafond_temps_plein = parameters(period).prelevements_sociaux.pss.plafond_securite_sociale_mensuel
+        quotite = individu('quotite_de_travail', period)
+        plafond = plafond_temps_plein * quotite
+
+        # Depuis le 1er janvier 2018, le prorata utilise les jours calendaires réels du mois,
+        # conformément à l'article R. 242-2 du Code de la sécurité sociale, modifié par le
+        # décret n° 2017-858 du 9 mai 2017 et précisé par la circulaire du 19 décembre 2017.
+        nombre_jours_calendaires = individu('nombre_jours_calendaires', period)
+        nombre_jours_mois = period.days
+        plafond = plafond * (min_(nombre_jours_calendaires, nombre_jours_mois) / nombre_jours_mois)
+
+        # Le plafond ajusté ne peut pas dépasser le plafond mensuel à temps plein (§ 810 du BOSS).
+        return min_(plafond, plafond_temps_plein)
+
     def formula_2023_09(individu, period, parameters):
         plafond_temps_plein = parameters(period).prelevements_sociaux.pss.plafond_securite_sociale_mensuel
         quotite = individu('quotite_de_travail', period)
@@ -948,20 +955,12 @@ class plafond_securite_sociale(Variable):
 
         plafond = plafond_temps_plein * renonciation_ajustement_pss_temps_partiel + plafond_temps_plein * quotite * not_(renonciation_ajustement_pss_temps_partiel)
 
-        # 2) Proratisation pour mois incomplet selon la méthode des 30èmes
-
-        # Pour les salariés entrés ou sortis en cours de mois,
-        # le plafond applicable est égal à autant de trentièmes du plafond mensuel
-        # que le salarié a été présent de jours calendaires. Source urssaf.fr "L’assiette maximale"
-        # calcul du nombre de jours calendaires de présence du salarié
+        # Depuis le 1er janvier 2018, le prorata utilise les jours calendaires réels du mois,
+        # conformément à l'article R. 242-2 du Code de la sécurité sociale, modifié par le
+        # décret n° 2017-858 du 9 mai 2017 et précisé par la circulaire du 19 décembre 2017.
         nombre_jours_calendaires = individu('nombre_jours_calendaires', period)
-        contrat_de_travail_debut = individu('contrat_de_travail_debut', period)
-        contrat_de_travail_fin = individu('contrat_de_travail_fin', period)
-        debut_mois = datetime64(period.start.offset('first-of', 'month'))
-        fin_mois = datetime64(period.start.offset('last-of', 'month'))
-        mois_complet = (contrat_de_travail_debut <= debut_mois) * (contrat_de_travail_fin >= fin_mois)
-        jours_presence_plafond = max_(min_(nombre_jours_calendaires, 30), 30 * mois_complet)
-        plafond = plafond * (jours_presence_plafond / 30)
+        nombre_jours_mois = period.days
+        plafond = plafond * (min_(nombre_jours_calendaires, nombre_jours_mois) / nombre_jours_mois)
 
         # "Ce rapport ne peut pas conduire à un résultat supérieur à la valeur mensuelle du plafond de sécurité sociale."
         # Source : https://boss.gouv.fr/portail/accueil/regles-dassujettissement/assiette-generale.html#titre-chapitre-6---le-plafond-de-la-se-section-2---determination-de-las-a-principe-de-lajustement-a-due-2-salaries-a-temps-partiel
