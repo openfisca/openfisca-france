@@ -1,15 +1,15 @@
-- period: 2025-02
+- period: 2026-02
   input:
-    contrat_de_travail_debut: '2025-01-01'
-    contrat_de_travail_fin: '2025-12-31'
+    contrat_de_travail_debut: '2026-01-01'
+    contrat_de_travail_fin: '2026-12-31'
     quotite_de_travail: 1
   output:
     plafond_securite_sociale: 4005
 
-- period: 2025-02
+- period: 2026-02
   input:
-    contrat_de_travail_debut: '2025-02-02'
-    contrat_de_travail_fin: '2025-12-31'
+    contrat_de_travail_debut: '2026-02-02'
+    contrat_de_travail_fin: '2026-12-31'
     quotite_de_travail: 1
   output:
     plafond_securite_sociale: 3604.5
