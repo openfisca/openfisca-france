@@ -1,0 +1,56 @@
+- name: Avant 2018, le prorata reste calculé en trentièmes
+  period: 2017-01
+  input:
+    contrat_de_travail_debut: '2017-01-02'
+    contrat_de_travail_fin: '2017-12-31'
+    quotite_de_travail: 1
+  output:
+    plafond_securite_sociale: 3269
+
+- name: Depuis 2018, le prorata utilise les jours calendaires du mois
+  period: 2018-01
+  absolute_error_margin: 0.02
+  input:
+    contrat_de_travail_debut: '2018-01-02'
+    contrat_de_travail_fin: '2018-12-31'
+    quotite_de_travail: 1
+  output:
+    plafond_securite_sociale: 3204.19 # 3311 × 30 / 31
+
+- name: Février complet en 2026 ouvre droit au plafond mensuel entier
+  period: 2026-02
+  input:
+    contrat_de_travail_debut: '2026-01-01'
+    contrat_de_travail_fin: '2026-12-31'
+    quotite_de_travail: 1
+  output:
+    plafond_securite_sociale: 4005
+
+- name: Entrée le 2 février 2026 proratisée sur 28 jours
+  period: 2026-02
+  absolute_error_margin: 0.02
+  input:
+    contrat_de_travail_debut: '2026-02-02'
+    contrat_de_travail_fin: '2026-12-31'
+    quotite_de_travail: 1
+  output:
+    plafond_securite_sociale: 3861.96 # 4005 × 27 / 28
+
+- name: Février complet à mi-temps applique la quotité au plafond entier
+  period: 2026-02
+  input:
+    contrat_de_travail_debut: '2026-01-01'
+    contrat_de_travail_fin: '2026-12-31'
+    quotite_de_travail: 0.5
+    renonciation_ajustement_pss_temps_partiel: false
+  output:
+    plafond_securite_sociale: 2002.5
+
+- name: Février bissextile 2024 complet ouvre droit au plafond mensuel entier
+  period: 2024-02
+  input:
+    contrat_de_travail_debut: '2024-01-01'
+    contrat_de_travail_fin: '2024-12-31'
+    quotite_de_travail: 1
+  output:
+    plafond_securite_sociale: 3864
