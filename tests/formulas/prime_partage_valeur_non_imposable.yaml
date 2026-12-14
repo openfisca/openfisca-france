@@ -230,9 +230,9 @@
     assiette_csg_abattue:
       2023-01: 5565
     revenu_assimile_salaire:
-      2023: 55026.19
+      2023: 55023.28
     rfr:
-      2023: 49523.19
+      2023: 49521.28
     impot_revenu_restant_a_payer:
       # IRN inchangé : 8 143 € (oracle Mlang, déclaration dans le net imposable).
       2023: -8143

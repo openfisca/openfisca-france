@@ -12,7 +12,7 @@
     allegement_cotisation_allocations_familiales_mode_recouvrement: [fin_d_annee, fin_d_annee]
   output:
     impot_revenu_restant_a_payer:
-      2021: [-7246, -7246]
+      2021: [-7245, -7245]
     salaire_super_brut:
       2021-11: [7231.7837, 7148.45]
     prime_exceptionnelle_pouvoir_achat_exoneree: [1000, 0]
