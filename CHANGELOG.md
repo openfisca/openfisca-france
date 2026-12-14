@@ -1,5 +1,17 @@
 # Changelog
 
+### 177.1.8 [#2859](https://github.com/openfisca/openfisca-france/pull/2859)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2018.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/travail_prive.py`
+  - `tests/formulas/`
+  - `tests/leximpact/2024`
+* Détails :
+  - Corrige le calcul du plafond de la Sécurité sociale depuis 2018 : il tient compte du nombre réel de jours du mois plutôt que d’une base fixe de 30 jours (ancienne règle dite "des trentièmes"). Un mois de février entièrement travaillé ne réduit donc plus le plafond.
+  -  Met à jour les tests concernés.
+
 ### 177.1.7 [#2853](https://github.com/openfisca/openfisca-france/pull/2853)
 
 * Correction d'un crash.
