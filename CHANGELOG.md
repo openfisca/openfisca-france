@@ -5,7 +5,7 @@
 * Évolution du système socio-fiscal.
 * Périodes concernées : à partir du 01/01/2018.
 * Zones impactées :
-  - ``prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/travail_prive.py``
+  - `prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/travail_prive.py`
   - `tests/formulas/`
   - `tests/leximpact/2024`
 * Détails :
