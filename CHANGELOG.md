@@ -1,5 +1,14 @@
 # Changelog
 
+### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/07/2024.
+* Zones impactées :
+  - `parameters/prelevements_sociaux/cotisations_regime_assurance_chomage/ags/employeur/ags.yaml`
+* Détails :
+  - Met à jour le taux de cotisation AGS (évolution au 1er juillet 2024)
+
 ### 177.1.8 [#2859](https://github.com/openfisca/openfisca-france/pull/2859)
 
 * Évolution du système socio-fiscal.
