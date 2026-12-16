@@ -10,9 +10,11 @@ values:
     value: 1066
   2026-01-01:
     value: 1068
+  2027-01-01:
+    value: 1101
 metadata:
   short_label: Couple sans personne à charge
-  last_value_still_valid_on: "2026-01-08"
+  last_value_still_valid_on: "2026-12-15"
   ipp_csv_id: plafond_ressources_rls_z3_couple
   unit: currency
   reference:

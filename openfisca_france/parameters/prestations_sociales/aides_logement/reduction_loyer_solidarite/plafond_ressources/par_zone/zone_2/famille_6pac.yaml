@@ -10,9 +10,11 @@ values:
     value: 2925
   2026-01-01:
     value: 2929
+  2027-01-01:
+    value: 3019
 metadata:
   short_label: Bénéficiaire isolé ou couple ayant 6 personnes à charge
-  last_value_still_valid_on: "2026-01-08"
+  last_value_still_valid_on: "2026-12-15"
   ipp_csv_id: plafond_ressources_rls_z2_famille_6pac
   unit: currency
   reference:
