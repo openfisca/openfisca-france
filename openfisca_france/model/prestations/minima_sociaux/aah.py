@@ -2,7 +2,7 @@ from openfisca_core.periods import Period
 
 from openfisca_france.model.base import *
 
-from numpy import datetime64, absolute as abs_
+from numpy import datetime64, absolute as abs_, divide as div_, zeros_like
 
 # Références juridiques - Code de la sécurité sociale
 #
@@ -468,11 +468,12 @@ class remuneration_esat_reference_annuelle(Variable):
             remuneration_totale += remuneration
             nb_mois_remuneres += remuneration > 0
 
-        remuneration_moyenne = where(
-            nb_mois_remuneres > 0,
-            remuneration_totale / nb_mois_remuneres,
-            0
-            )
+        remuneration_moyenne = div_(
+            remuneration_totale,
+            nb_mois_remuneres,
+            out = zeros_like(remuneration_totale),
+            where = nb_mois_remuneres > 0
+        )
 
         return remuneration_moyenne * 12
 
