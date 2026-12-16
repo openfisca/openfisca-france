@@ -10,9 +10,11 @@ values:
     value: 2776
   2026-01-01:
     value: 2781
+  2027-01-01:
+    value: 2867
 metadata:
   short_label: Bénéficiaire isolé ou couple ayant 5 personnes à charge
-  last_value_still_valid_on: "2026-01-08"
+  last_value_still_valid_on: "2026-12-15"
   ipp_csv_id: plafond_ressources_rls_z1_famille_5pac
   unit: currency
   reference:
