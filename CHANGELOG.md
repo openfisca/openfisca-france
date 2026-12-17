@@ -1,5 +1,16 @@
 # Changelog
 
+### 177.1.10 [#PR](https://github.com/openfisca/openfisca-france/pull/PR)
+
+* Correction d'une erreur de calcul.
+* Périodes concernées : à partir du 01/09/2019.
+* Zones impactées :
+  - `prestations/aides_logement.py`
+  - `tests/formulas/aides_logement_etudiant.yaml`
+  - `tests/formulas/aides_logement_reforme_janvier_2021.yaml`
+* Détails :
+  - Le coefficient de prise en charge K des logements-foyers (`aides_logement_foyer_k_al`, `aides_logement_foyer_k_apl`) et de l'accession (`aides_logement_primo_accedant_k`) est arrondi à deux décimales par défaut (CCH D. 832-11 et D. 832-25). K des logements-foyers est en outre plafonné à 0,95 ou 0,90.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.
