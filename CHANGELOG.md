@@ -1,5 +1,16 @@
 # Changelog
 
+### 177.1.10 [#2871](https://github.com/openfisca/openfisca-france/pull/2871)
+
+* Correction d'une erreur de calcul.
+* Périodes concernées : à partir du 01/01/2011.
+* Zones impactées :
+  - `prelevements_obligatoires/impot_revenu/ir.py`
+  - `tests/formulas/irpp_cehr.yaml`
+* Détails :
+  - CEHR : le lissage est ouvert lorsque le RFR de chacune des deux années précédentes « n'a pas excédé » le premier seuil (CGI art. 223 sexies, II, 1), égalité comprise (`<=` au lieu de `<`).
+  - CEHR : le résultat du barème est ramené au centime avant l'arrondi fiscal, pour que 1,50 € soit arrondi à 2 € (CGI art. 1657, 1) et non à 1 € à cause de l'erreur de calcul en virgule flottante.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.
