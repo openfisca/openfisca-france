@@ -336,7 +336,7 @@
     prestations_sociales:
       2017: 5099.50
     aides_logement:
-      2017: 99
+      2017: 99.5
 
 - name: Revenu disponible avec APL après RLS
   absolute_error_margin: 0.1
