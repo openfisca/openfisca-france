@@ -1,5 +1,15 @@
 # Changelog
 
+### 177.1.10 [#2872](https://github.com/openfisca/openfisca-france/pull/2872)
+
+* Correction d'une erreur de calcul.
+* Périodes concernées : à partir du 01/01/2020.
+* Zones impactées :
+  - `prelevements_obligatoires/impot_revenu/ir.py`
+  - `tests/formulas/ip_net_arrondi_droits_simples.yaml`
+* Détails :
+  - `ip_net` : les droits simples (`ir_plaf_qf`) sont arrondis à l'euro le plus proche, demi-euro compté pour un (CGI art. 1657, 1), avant imputation de la décote, comme le font déjà `decote` et `decote_gain_fiscal`. Auparavant l'arrondi était appliqué après soustraction de la décote, si bien qu'un barème de 1 446,50 € et une décote de 242 € donnaient 1 204 € au lieu de 1 205 €.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.

@@ -1,0 +1,35 @@
+# CGI art. 1657, 1 ; BOI-IR-LIQ-20-20-40, § 50 : les droits simples sont arrondis à l'euro
+# le plus proche (le demi-euro compté pour un) avant imputation de la décote.
+# Cas signalé dans #2822 : impôt net 1 205 € au simulateur DGFiP (droits simples 1 447, décote 242).
+- name: ip_net - 2025 - Célibataire, salaire 27 500 €, droits simples de 1 446,50 €
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    famille:
+      parents: [vous]
+    foyer_fiscal:
+      declarants: [vous]
+    menage:
+      personne_de_reference: [vous]
+    individus:
+      vous:
+        statut_marital: celibataire
+        date_naissance: 1990-01-01
+        salaire_imposable:
+          2025-01: 2291
+          2025-02: 2291
+          2025-03: 2291
+          2025-04: 2291
+          2025-05: 2291
+          2025-06: 2291
+          2025-07: 2291
+          2025-08: 2291
+          2025-09: 2291
+          2025-10: 2291
+          2025-11: 2291
+          2025-12: 2299
+  output:
+    rni: 24750
+    ir_plaf_qf: 1446.5
+    decote: 242
+    ip_net: 1205
