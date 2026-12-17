@@ -173,7 +173,31 @@ class nb_pac2(Variable):
         nbpac_invalideR = foyer_fiscal('nbR', period)
         nbH = foyer_fiscal('nbH', period)
 
-        return nbF + nbJ + nbpac_invalideR - nbH / 2
+        return nbF + nbJ + nbpac_invalideR + nbH / 2
+
+
+class nb_membres_foyer_65_ans_ou_plus(Variable):
+    value_type = int
+    entity = FoyerFiscal
+    label = "Nombre de membres du foyer fiscal âgés de plus de 65 ans (majoration du plafond de l'emploi d'un salarié à domicile)"
+    reference = [
+        'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051212983',
+        'https://bofip.impots.gouv.fr/bofip/3968-PGP.html/identifiant=BOI-IR-RICI-150-20-20260812',
+        ]
+    definition_period = YEAR
+
+    def formula(foyer_fiscal, period):
+        # CGI, art. 199 sexdecies, 3 ; BOI-IR-RICI-150-20, § 140. Comme pour abat_spe, la
+        # condition d'âge s'apprécie au 31 décembre de l'année des revenus : elle est remplie
+        # par les personnes nées au plus tard l'année N - 65. Sans date_naissance, on utilise
+        # l'âge en décembre. On teste get_known_periods() avant de lire date_naissance : la
+        # calculer sans saisie mettrait sa valeur par défaut en cache et fausserait age.
+        if foyer_fiscal.members.get_holder('date_naissance').get_known_periods():
+            annee_naissance = foyer_fiscal.members('date_naissance', period).astype('datetime64[Y]').astype(int) + 1970
+            age = period.start.year - annee_naissance
+        else:
+            age = foyer_fiscal.members('age', period.last_month)
+        return foyer_fiscal.sum(age >= 65)
 
 
 class ci_investissement_forestier(Variable):
@@ -3069,12 +3093,11 @@ class ci_saldom(Variable):
         '''
         Sommes versées pour l'emploi d'un salariés à domicile
         2011 - 2016
-        NB: Normalement, le plafond est aussi augmenté pour chaque personne
-        agée de plus de 65 ans dans le foyer (en plus des PACs et des
-        ascendants de 65 ans remplissant les conditions de l'APA). On ne
-        prend pas en compte le nombre de ces individus ici.
+        Le plafond est majoré pour chaque personne à charge, chaque membre du foyer
+        âgé de plus de 65 ans et chaque ascendant de plus de 65 ans remplissant les
+        conditions de l'APA (case 7DL).
         '''
-        nb_pac_majoration_plafond = foyer_fiscal('nb_pac2', period)
+        nb_pac_majoration_plafond = foyer_fiscal('nb_pac2', period) + foyer_fiscal('nb_membres_foyer_65_ans_ou_plus', period)
 
         f7db = foyer_fiscal('f7db', period)
         f7dl = foyer_fiscal('f7dl', period)
@@ -3106,7 +3129,7 @@ class ci_saldom(Variable):
         Sommes versées pour l'emploi d'un salariés à domicile
         2020
         '''
-        nb_pac_majoration_plafond = foyer_fiscal('nb_pac2', period)
+        nb_pac_majoration_plafond = foyer_fiscal('nb_pac2', period) + foyer_fiscal('nb_membres_foyer_65_ans_ou_plus', period)
 
         f7db = foyer_fiscal('f7db', period)
         f7dr = foyer_fiscal('f7dr', period)

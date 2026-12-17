@@ -1,5 +1,17 @@
 # Changelog
 
+### 177.1.10 [#PR](https://github.com/openfisca/openfisca-france/pull/PR)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes pour `nb_pac2` ; à partir du 01/01/2011 pour la majoration « plus de 65 ans ».
+* Zones impactées :
+  - `prelevements_obligatoires/impot_revenu/credits_impot.py`
+  - `prelevements_obligatoires/impot_revenu/reductions_impot_plafonnees.py`
+  - `tests/formulas/ci_saldom.yaml`
+* Détails :
+  - `nb_pac2` compte les enfants en résidence alternée pour une demi-personne à charge, comme l'indique son libellé : ils étaient retranchés (`- nbH / 2`) au lieu d'être ajoutés. Corrige les plafonds majorés par personne à charge (emploi à domicile, intérêts d'emprunt, transition énergétique, aide aux personnes, rente survie).
+  - Ajoute `nb_membres_foyer_65_ans_ou_plus` et l'intègre aux majorations du plafond de l'emploi d'un salarié à domicile (`ci_saldom` et `saldom`, CGI art. 199 sexdecies, 3) : 1 500 € par membre du foyer âgé de plus de 65 ans au 31 décembre.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.

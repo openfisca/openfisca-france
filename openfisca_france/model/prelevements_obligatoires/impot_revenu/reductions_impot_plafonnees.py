@@ -5049,12 +5049,11 @@ class ri_saldom(Variable):
         '''
         Sommes versées pour l'emploi d'un salarié à domicile
         2011 - 2016
-        NB: Normalement, le plafond est aussi augmenté pour chaque personne
-        agée de plus de 65 ans dans le foyer (en plus des PACs et des
-        ascendants de 65 ans remplissant les conditions de l'APA). On ne
-        prend pas en compte le nombre de ces individus ici.
+        Le plafond est majoré pour chaque personne à charge, chaque membre du foyer
+        âgé de plus de 65 ans et chaque ascendant de plus de 65 ans remplissant les
+        conditions de l'APA (case 7DL).
         '''
-        nb_pac_majoration_plafond = foyer_fiscal('nb_pac2', period)
+        nb_pac_majoration_plafond = foyer_fiscal('nb_pac2', period) + foyer_fiscal('nb_membres_foyer_65_ans_ou_plus', period)
 
         f7db = foyer_fiscal('f7db', period)
         f7dd = foyer_fiscal('f7dd_2016', period)
