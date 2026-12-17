@@ -1,5 +1,18 @@
 # Changelog
 
+### 177.1.10 [#PR](https://github.com/openfisca/openfisca-france/pull/PR)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : revenus 2025.
+* Zones impactées :
+  - `parameters/impot_revenu/calcul_reductions_impots/dons/dons_coluche/plafond_versements_avant_14_10_2025.yaml`
+  - `prelevements_obligatoires/impot_revenu/reductions_impot_deplafonnees.py`
+  - `prelevements_obligatoires/impot_revenu/variables_reductions_credits.py`
+  - `tests/formulas/dons_coluche_2025.yaml`
+* Détails :
+  - Le plafond de 2 000 € des dons aux organismes d'aide aux personnes en difficulté (CGI art. 200, 1 ter ; loi 2026-103 du 19/02/2026, art. 28) ne vaut que pour les versements effectués à compter du 14/10/2025. Pour les revenus 2025, les versements jusqu'au 13/10/2025 (cases 7UD et 7VA) restent retenus à 75 % dans la limite de 1 000 €, dans le plafond global de 2 000 €.
+  - Ajoute la case 7UQ des revenus 2025 (`f7uq_2025`, dons versés du 14/10 au 31/12/2025) et le paramètre `plafond_versements_avant_14_10_2025`.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.

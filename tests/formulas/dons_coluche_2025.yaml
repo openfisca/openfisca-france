@@ -1,0 +1,49 @@
+# CGI art. 200, 1 ter ; loi 2026-103 du 19/02/2026, art. 28 : plafond de 2 000 € pour les
+# versements effectués à compter du 14/10/2025, 1 000 € pour ceux effectués jusqu'au 13/10/2025.
+
+- name: "7UD 1 000 € (revenus 2025)"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    salaire_imposable: 60000
+    f7ud: 1000
+  output:
+    dfppce: 750
+
+- name: "7UD 1 760 € (revenus 2025) : 75 % x 1 000 + 66 % x 760"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    salaire_imposable: 60000
+    f7ud: 1760
+  output:
+    dfppce: 1251.6
+
+- name: "7UD 2 000 € (revenus 2025) : 75 % x 1 000 + 66 % x 1 000"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    salaire_imposable: 60000
+    f7ud: 2000
+  output:
+    dfppce: 1410
+
+- name: "7UD 500 € et 7UQ 1 800 € (revenus 2025) : 75 % x 2 000 + 66 % x 300"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    salaire_imposable: 60000
+    f7ud: 500
+    f7uq_2025: 1800
+  output:
+    dfppce: 1698
+
+- name: "7UD 1 500 € et 7UQ 800 € (revenus 2025) : 75 % x 1 800 + 66 % x 500"
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    salaire_imposable: 60000
+    f7ud: 1500
+    f7uq_2025: 800
+  output:
+    dfppce: 1680

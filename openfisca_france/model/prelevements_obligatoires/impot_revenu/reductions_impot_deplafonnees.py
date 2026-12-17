@@ -566,6 +566,49 @@ class dfppce(Variable):
 
         return red_7ud_7va + red_7uj + P.taux_reduction * min_(base, max)
 
+    def formula_2025_01_01(foyer_fiscal, period, parameters):
+        '''
+        Dons versés à d’autres organismes d’intérêt général,
+        aux associations d’utilité publique, aux candidats aux élections (2021)
+        2025-01-01 : le plafond de 2 000 € des dons Coluche ne vaut que pour les versements effectués
+            à compter du 14/10/2025 (case 7UQ) ; ceux effectués jusqu'au 13/10/2025 (cases 7UD et 7VA)
+            restent retenus dans la limite de 1 000 €. Loi 2026-103 du 19/02/2026, art. 28 :
+            https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053508326
+        '''
+        rni = foyer_fiscal('rni', period)
+        f7uf = foyer_fiscal('f7uf', period)
+        f7uh = foyer_fiscal('f7uh', period)
+        f7uj = foyer_fiscal('f7uj', period)
+        f7xs = foyer_fiscal('f7xs', period)
+        f7xt = foyer_fiscal('f7xt', period)
+        f7xu = foyer_fiscal('f7xu', period)
+        f7xw = foyer_fiscal('f7xw', period)
+        f7xy = foyer_fiscal('f7xy', period)
+        f7va = foyer_fiscal('f7va', period)
+        f7ud = foyer_fiscal('f7ud', period)
+        f7uq_2025 = foyer_fiscal('f7uq_2025', period)
+        f7vc = foyer_fiscal('f7vc', period)
+
+        P = parameters(period).impot_revenu.calcul_reductions_impots.dons
+        plafond_reduction_don_coluche = parameters(period).impot_revenu.calcul_reductions_impots.dons.dons_coluche.plafond
+        taux_donapd = parameters(period).impot_revenu.calcul_reductions_impots.dons.dons_coluche.taux
+        maries_ou_pacses = foyer_fiscal('maries_ou_pacses', period)
+
+        plafond_avant_14_10 = P.dons_coluche.plafond_versements_avant_14_10_2025
+        dons_coluche_retenus = min_(plafond_reduction_don_coluche, min_(plafond_avant_14_10, f7va + f7ud) + f7uq_2025)
+        red_7ud_7va = dons_coluche_retenus * taux_donapd
+        report_f7va_f7ud = f7va + f7ud + f7uq_2025 - dons_coluche_retenus
+
+        red_7uj = min_(P.dons_patrimoine_religieux.plafond, f7uj) * taux_donapd
+        report_7uj = max_(0, f7uj - P.dons_patrimoine_religieux.plafond)
+
+        dons_partipol = min_(P.dons_aux_partis_politiques.plafond_seul * (1 + maries_ou_pacses), f7uh)
+
+        base = f7uf + f7vc + f7xs + f7xt + f7xu + f7xw + f7xy + report_f7va_f7ud + report_7uj + dons_partipol
+        max = P.plafond_dons * rni
+
+        return red_7ud_7va + red_7uj + P.taux_reduction * min_(base, max)
+
     def formula_2026_01_01(foyer_fiscal, period, parameters):
         '''
         Dons versés à d’autres organismes d’intérêt général,
