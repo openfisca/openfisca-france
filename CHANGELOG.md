@@ -1,5 +1,33 @@
 # Changelog
 
+### 177.1.8 [#2859](https://github.com/openfisca/openfisca-france/pull/2859)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2018.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/travail_prive.py`
+  - `tests/formulas/`
+  - `tests/leximpact/2024`
+* Détails :
+  - Corrige le calcul du plafond de la Sécurité sociale depuis 2018 : il tient compte du nombre réel de jours du mois plutôt que d’une base fixe de 30 jours (ancienne règle dite "des trentièmes"). Un mois de février entièrement travaillé ne réduit donc plus le plafond.
+  -  Met à jour les tests concernés.
+
+### 177.1.7 [#2853](https://github.com/openfisca/openfisca-france/pull/2853)
+
+* Correction d'un crash.
+* Périodes concernées : à partir du 01/12/2026.
+* Zones impactées : `openfisca_france/parameters/marche_travail/salaire_minimum/smic/smic_b_horaire.yaml`.
+* Détails :
+  - Corrige typo de tiret
+
+### 177.1.6 [#2846](https://github.com/openfisca/openfisca-france/pull/2846)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées : `openfisca_france/model/prestations/minima_sociaux/aah.py`.
+* Détails :
+  - L'AAH prenait en compte le salaire et le chômage net dans son calcul alors que l'article [R821-4](www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054333572) du Code de la sécurité sociale indique que les ressources à prendre en compte sont les revenus nets catégoriels soumis à l'impôt sur le revenu.
+
 ### 177.1.5 [#2852](https://github.com/openfisca/openfisca-france/pull/2852)
 
 * Évolution du système socio-fiscal.
