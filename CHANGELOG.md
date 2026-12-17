@@ -1,5 +1,15 @@
 # Changelog
 
+### 177.1.10 [#2874](https://github.com/openfisca/openfisca-france/pull/2874)
+
+* Correction d'une erreur de calcul.
+* Périodes concernées : à partir du 01/01/2004.
+* Zones impactées :
+  - `prestations/prestations_familiales/paje.py`
+  - `tests/formulas/paje/paje_adoption_prime_unique.yaml`
+* Détails :
+  - `paje_adoption` : la prime à l'adoption n'est attribuée qu'au premier mois de la fenêtre de versement (mois d'arrivée au foyer et deux mois suivants, CSS D. 531-2, II) où `adoption` est renseignée. Renseigner `adoption` sur l'année ne produit plus trois primes pour un même enfant (CSS L. 531-2 : une prime par enfant adopté).
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.

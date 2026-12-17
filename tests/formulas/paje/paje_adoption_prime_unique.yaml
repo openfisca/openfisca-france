@@ -1,0 +1,59 @@
+# Prime à l'adoption : une prime par enfant adopté (CSS L. 531-2), versée au plus tard
+# le deuxième mois qui suit l'arrivée au foyer (CSS D. 531-2, II). Lorsque `adoption`
+# est renseignée sur l'année, elle est vraie chaque mois de la fenêtre de versement :
+# la prime ne doit être attribuée qu'une fois (#2820).
+- name: paje_adoption - adoption renseignée sur l'année, une seule prime
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    famille:
+      parents: [parent1]
+      enfants: [enfant1]
+    foyer_fiscal:
+      declarants: [parent1]
+      personnes_a_charge: [enfant1]
+    menage:
+      personne_de_reference: [parent1]
+      enfants: [enfant1]
+    individus:
+      parent1:
+        date_naissance: 1985-01-01
+        salaire_imposable:
+          2022: 20000
+          2023: 20000
+      enfant1:
+        date_naissance: 2019-06-01
+        date_adoption: 2024-03-01
+        adoption:
+          2024: true
+  output:
+    paje_adoption:
+      2024-03: 2049.05
+      2024-04: 0
+      2024-05: 0
+- name: paje_adoption - adoption renseignée sur un seul mois de la fenêtre, une seule prime
+  period: 2024-04
+  absolute_error_margin: 0.01
+  input:
+    famille:
+      parents: [parent1]
+      enfants: [enfant1]
+    foyer_fiscal:
+      declarants: [parent1]
+      personnes_a_charge: [enfant1]
+    menage:
+      personne_de_reference: [parent1]
+      enfants: [enfant1]
+    individus:
+      parent1:
+        date_naissance: 1985-01-01
+        salaire_imposable:
+          2022: 20000
+          2023: 20000
+      enfant1:
+        date_naissance: 2019-06-01
+        date_adoption: 2024-03-01
+        adoption:
+          2024-04: true
+  output:
+    paje_adoption: 2143.29
