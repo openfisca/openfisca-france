@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#PR](https://github.com/openfisca/openfisca-france/pull/PR)
+### 177.1.10 [#2869](https://github.com/openfisca/openfisca-france/pull/2869)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : revenus 2025.
