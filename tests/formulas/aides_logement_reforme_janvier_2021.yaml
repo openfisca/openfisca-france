@@ -255,7 +255,7 @@
   output:
     zone_apl: zone_3
     aide_logement_base_ressources: 12500
-    aide_logement: 11
+    aide_logement: 11.51
 
 - name: "Cas 7 AL Reforme 2019"
   period: 2021-01

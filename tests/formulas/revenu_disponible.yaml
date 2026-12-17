@@ -330,7 +330,7 @@
       2017: 5000
   output:
     apl:
-      2017-12: 99
+      2017-12: 99.5
     revenu_disponible:
       2017: 5099
     prestations_sociales:
