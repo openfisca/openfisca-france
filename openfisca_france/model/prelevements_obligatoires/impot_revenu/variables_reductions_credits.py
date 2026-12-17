@@ -11,6 +11,17 @@ class f7ud(Variable):
     definition_period = YEAR
 
 
+class f7uq_2025(Variable):
+    cerfa_field = '7UQ'
+    value_type = int
+    unit = 'currency'
+    entity = FoyerFiscal
+    label = "Dons versés du 14.10 au 31.12.2025 à des organismes d'aide aux personnes en difficulté"
+    reference = 'https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053508326'
+    end = '2025-12-31'
+    definition_period = YEAR
+
+
 # Dons pour Notre-Dame
 class f7ue_2019(Variable):
     cerfa_field = '7UE'
