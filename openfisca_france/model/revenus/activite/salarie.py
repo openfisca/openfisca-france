@@ -307,6 +307,67 @@ class contrat_de_travail_fin(Variable):
     set_input = set_input_dispatch_by_period
 
 
+class fin_dernier_contrat(Variable):
+    value_type = date
+    default_value = date(2099, 12, 31)
+    entity = Individu
+    label = "Date de départ de l'entreprise du dernier contrat connu"
+    definition_period = MONTH
+
+    def formula(individu, period):
+        holder = individu.get_holder('contrat_de_travail_fin')
+        fin_default_value = datetime64(date(2099, 12, 31))
+        past_periods = sorted(
+            [p for p in holder.get_known_periods() if p.start <= period.start],
+            key=lambda p: p.start
+            )
+        if not past_periods:
+            return individu.get_holder('fin_dernier_contrat').default_array()
+        # Iterate forward so the last non-default value wins (most recent contract end)
+        result = individu.get_holder('fin_dernier_contrat').default_array()
+        for p in past_periods:
+            val = individu('contrat_de_travail_fin', p)
+            result = where(val != fin_default_value, val, result)
+        return result
+
+
+class TypesMotifFinContrat(Enum):
+    licenciement = 'Licenciement (dont inaptitude)'
+    fin_cdd = 'Fin de CDD'
+    rupture_conventionnelle = 'Rupture conventionnelle'
+    demission_legitime = 'Démission pour motif légitime'
+    demission = 'Démission'
+    autre = 'Autre'
+
+
+class motif_fin_contrat(Variable):
+    value_type = Enum
+    possible_values = TypesMotifFinContrat
+    default_value = TypesMotifFinContrat.autre
+    entity = Individu
+    label = 'Motif de fin du contrat de travail'
+    definition_period = MONTH
+
+
+class motif_fin_dernier_contrat(Variable):
+    value_type = Enum
+    possible_values = TypesMotifFinContrat
+    default_value = TypesMotifFinContrat.autre
+    entity = Individu
+    label = 'Motif de fin du dernier contrat de travail'
+    definition_period = MONTH
+
+    def formula(individu, period):
+        holder = individu.get_holder('motif_fin_contrat')
+        past_periods = sorted(
+            [p for p in holder.get_known_periods() if p.start <= period.start],
+            key=lambda p: p.start
+            )
+        if not past_periods:
+            return individu.get_holder('motif_fin_dernier_contrat').default_array()
+        return individu('motif_fin_contrat', past_periods[-1])
+
+
 class TypesContrat(Enum):
     __order__ = 'aucun cdi cdd ctt formation'  # Needed to preserve the enum order in Python 2
     aucun = 'Aucun contrat'
@@ -729,6 +790,34 @@ class ppv_eligibilite_exceptionnelle(Variable):
             )
 
 
+class ppv_eligibilite(Variable):
+    '''
+    Cette variable détermine si la part de la PPV exonérée de cotisations est
+    aussi exonérée d'impôt sur le revenu, de CSG et de CRDS : pour les primes
+    versées jusqu'au 31 décembre 2023, cette exonération s'applique aux
+    salariés dont la rémunération des douze derniers mois est inférieure
+    à trois Smic. Au-dessus de 3 Smic, la prime reste exonérée de cotisations
+    mais elle est imposable.
+    '''
+
+    value_type = float
+    entity = Individu
+    label = "Eligibilité à l'exonération d'impôt sur le revenu, de CSG et de CRDS pour la PPV"
+    definition_period = YEAR
+    set_input = set_input_dispatch_by_period
+    end = '2023-12-31'
+
+    def formula_2022_07_01(individu, period, parameters):
+        annee_glissante = Period(('year', period.start, 1)).offset(-1)
+        salaire_de_base_annuel = individu('salaire_de_base', annee_glissante, options=[ADD])
+        smic_b_annuel = parameters(period).marche_travail.salaire_minimum.smic.smic_b_mensuel * 12
+        quotite_de_travail = individu('quotite_de_travail', period, options=[ADD]) / 12
+        plafond_salaire = parameters(period).marche_travail.primes_exceptionnelles.prime_partage_valeur.plafond_salaire
+        return (salaire_de_base_annuel) < (
+            smic_b_annuel * plafond_salaire * quotite_de_travail
+            )
+
+
 class prime_partage_valeur_exoneree(Variable):
     value_type = float
     entity = Individu
@@ -756,6 +845,37 @@ class prime_partage_valeur_exoneree(Variable):
             ppv_parameters.plafond_exoneration,
             )
         return min_(prime_partage_valeur, plafond_ppv_exoneree)
+
+
+class prime_partage_valeur_non_imposable(Variable):
+    value_type = float
+    entity = Individu
+    label = "Prime pérenne de partage de la valeur (PPV), partie exonérée d'impôt sur le revenu, de CSG et de CRDS"
+    definition_period = YEAR
+    reference = [
+        'https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000046188457/2022-08-18',
+        'https://boss.gouv.fr/portail/accueil/mesures-exceptionnelles/protection-pouvoir-dachat.html',
+        ]
+    set_input = set_input_divide_by_period
+    end = '2023-12-31'
+
+    def formula_2022_07_01(individu, period, parameters):
+        '''
+        Pour les primes versées jusqu'au 31 décembre 2023 aux bénéficiaires
+        percevant, au cours des douze mois précédant leur versement, une
+        rémunération inférieure à trois fois la valeur annuelle du Smic, la
+        part de la PPV exonérée de cotisations est totalement exonérée
+        d'impôt sur le revenu (article 81 du CGI) ainsi que des contributions
+        sociales prévues à l'article L. 136-1 du code de la sécurité sociale
+        (CSG) et à l'article 14 de l'ordonnance n° 96-50 du 24 janvier 1996
+        (CRDS). Elle n'est pas déclarée dans la rémunération nette fiscale
+        (DSN type 904) mais reste prise en compte dans le revenu fiscal de
+        référence.
+        '''
+
+        prime_partage_valeur_exoneree = individu('prime_partage_valeur_exoneree', period)
+        ppv_eligibilite = individu('ppv_eligibilite', period)
+        return prime_partage_valeur_exoneree * ppv_eligibilite
 
 
 class prime_partage_valeur_non_exoneree(Variable):
@@ -1130,7 +1250,7 @@ class depense_cantine_titre_restaurant_employeur(Variable):
 class nombre_jours_calendaires(Variable):
     value_type = float
     entity = Individu
-    label = 'Nombre de jours calendaires travaillés'
+    label = 'Nombre de jours calendaires travaillés sur un mois'
     definition_period = MONTH
     default_value = 30
     set_input = set_input_divide_by_period
@@ -1143,6 +1263,33 @@ class nombre_jours_calendaires(Variable):
         debut_mois = datetime64(period.start.offset('first-of', 'month'))
         fin_mois = datetime64(period.start.offset('last-of', 'month'))
         jours_travailles = max_(
+            busday_count(
+                max_(contrat_de_travail_debut, debut_mois),
+                min_(contrat_de_travail_fin, fin_mois) + timedelta64(1, 'D')
+                ),
+            0,
+            )
+
+        return jours_travailles
+
+
+class nombre_jours_travailles(Variable):
+    value_type = float
+    entity = Individu
+    label = 'Nombre de jours travaillés sur un mois'
+    definition_period = MONTH
+    default_value = 30
+    set_input = set_input_divide_by_period
+
+    def formula(individu, period, parameters):
+        contrat_de_travail_debut = individu('contrat_de_travail_debut', period)
+        contrat_de_travail_fin = individu('contrat_de_travail_fin', period)
+        quotite = individu('quotite_de_travail', period)
+
+        busday_count = partial(original_busday_count, weekmask = '1111100')
+        debut_mois = datetime64(period.start.offset('first-of', 'month'))
+        fin_mois = datetime64(period.start.offset('last-of', 'month'))
+        jours_travailles = quotite * max_(
             busday_count(
                 max_(contrat_de_travail_debut, debut_mois),
                 min_(contrat_de_travail_fin, fin_mois) + timedelta64(1, 'D')

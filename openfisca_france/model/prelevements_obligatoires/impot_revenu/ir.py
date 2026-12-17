@@ -1,12 +1,13 @@
 import logging
 
-from numpy import datetime64, timedelta64, logical_xor as xor_, round as round_, around
+from numpy import char, datetime64, timedelta64, floor, logical_xor as xor_, round as round_, around, invert
+# TODO: L'utilisation de round/around ne semble pas conforme aux règles fiscales
+# Cependant cette modification ne doit pas être faite à la légère : https://github.com/openfisca/openfisca-france/issues/1430
+from openfisca_france.model.prelevements_obligatoires.impot_revenu import arrondi_fiscal
 
-from numpy.core.defchararray import startswith
 
 from openfisca_core.model_api import *
 from openfisca_france.model.base import *
-
 
 log = logging.getLogger(__name__)
 
@@ -128,8 +129,8 @@ class residence_fiscale_guadeloupe(Variable):
     definition_period = YEAR
 
     def formula(foyer_fiscal, period, parameters):
-        depcom_foyer = foyer_fiscal('depcom_foyer', period)
-        return startswith(depcom_foyer, b'971')
+        depcom_foyer = foyer_fiscal('depcom_foyer', period).astype(str)
+        return char.startswith(depcom_foyer, '971')
 
 
 class residence_fiscale_martinique(Variable):
@@ -138,8 +139,8 @@ class residence_fiscale_martinique(Variable):
     definition_period = YEAR
 
     def formula(foyer_fiscal, period, parameters):
-        depcom_foyer = foyer_fiscal('depcom_foyer', period)
-        return startswith(depcom_foyer, b'972')
+        depcom_foyer = foyer_fiscal('depcom_foyer', period).astype(str)
+        return char.startswith(depcom_foyer, '972')
 
 
 class residence_fiscale_guyane(Variable):
@@ -148,8 +149,8 @@ class residence_fiscale_guyane(Variable):
     definition_period = YEAR
 
     def formula(foyer_fiscal, period, parameters):
-        depcom_foyer = foyer_fiscal('depcom_foyer', period)
-        return startswith(depcom_foyer, b'973')
+        depcom_foyer = foyer_fiscal('depcom_foyer', period).astype(str)
+        return char.startswith(depcom_foyer, '973')
 
 
 class residence_fiscale_reunion(Variable):
@@ -158,8 +159,8 @@ class residence_fiscale_reunion(Variable):
     definition_period = YEAR
 
     def formula(foyer_fiscal, period, parameters):
-        depcom_foyer = foyer_fiscal('depcom_foyer', period)
-        return startswith(depcom_foyer, b'974')
+        depcom_foyer = foyer_fiscal('depcom_foyer', period).astype(str)
+        return char.startswith(depcom_foyer, '974')
 
 
 class residence_fiscale_mayotte(Variable):
@@ -168,8 +169,8 @@ class residence_fiscale_mayotte(Variable):
     definition_period = YEAR
 
     def formula(foyer_fiscal, period, parameters):
-        depcom_foyer = foyer_fiscal('depcom_foyer', period)
-        return startswith(depcom_foyer, b'976')
+        depcom_foyer = foyer_fiscal('depcom_foyer', period).astype(str)
+        return char.startswith(depcom_foyer, '976')
 
 
 class nb_adult(Variable):
@@ -1625,6 +1626,8 @@ class decote(Variable):
 
     def formula_2014_01_01(foyer_fiscal, period, parameters):
         ir_plaf_qf = foyer_fiscal('ir_plaf_qf', period)
+        # Barème plafonné arrondi à l'euro le plus proche, demi-euro compté pour un
+        ir_plaf_qf = floor(ir_plaf_qf + 0.5)
         nb_adult = foyer_fiscal('nb_adult', period)
         taux_decote = parameters(period).impot_revenu.calcul_impot_revenu.plaf_qf.decote.taux
         decote_seuil_celib = parameters(period).impot_revenu.calcul_impot_revenu.plaf_qf.decote.seuil_celib
@@ -1632,7 +1635,7 @@ class decote(Variable):
         decote_celib = max_(0, decote_seuil_celib - taux_decote * ir_plaf_qf)
         decote_couple = max_(0, decote_seuil_couple - taux_decote * ir_plaf_qf)
 
-        return around((nb_adult == 1) * decote_celib + (nb_adult == 2) * decote_couple)
+        return floor((nb_adult == 1) * decote_celib + (nb_adult == 2) * decote_couple + 0.5)
 
 
 class decote_gain_fiscal(Variable):
@@ -1647,6 +1650,7 @@ class decote_gain_fiscal(Variable):
         '''
         decote = foyer_fiscal('decote', period)
         ir_plaf_qf = foyer_fiscal('ir_plaf_qf', period)
+        ir_plaf_qf = floor(ir_plaf_qf + 0.5)
 
         return around(min_(decote, ir_plaf_qf))
 
@@ -2286,8 +2290,16 @@ class iai(Variable):
         return iaidrdi + taxation_plus_values_hors_bareme + cont_rev_loc + tax_rvcm_forfaitaire + indemnite_compensatrice_agents_assurance
 
 
+class contribution_exceptionnelle_hauts_revenus_appliquer_lissage(Variable):
+    value_type = bool
+    default_value = False
+    entity = FoyerFiscal
+    label = 'Appliquer le lissage de la contribution exceptionnelle sur les hauts revenus'
+    definition_period = YEAR
+
+
 class contribution_exceptionnelle_hauts_revenus(Variable):
-    value_type = float
+    value_type = int
     entity = FoyerFiscal
     label = 'Contribution exceptionnelle sur les hauts revenus'
     reference = 'http://www.legifrance.gouv.fr/affichCode.do?cidTexte=LEGITEXT000006069577&idSectionTA=LEGISCTA000025049019'
@@ -2295,15 +2307,94 @@ class contribution_exceptionnelle_hauts_revenus(Variable):
 
     def formula_2011_01_01(foyer_fiscal, period, parameters):
         '''
-        Contribution exceptionnelle sur les hauts revenus
-        'foy'
+        Contribution exceptionnelle sur les hauts revenus (art. 223 sexies du CGI)
+
+        Selon les règles de droit commun, la CEHR est calculée sur une assiette égale
+        au revenu fiscal de référence (RFR) de l'année N (art. 223 sexies, I).
+        Les seuils du barème diffèrent selon la situation maritale :
+        - célibataires, veufs, divorcés ou séparés : 250 000 € (3%) et 500 000 € (4%)
+        - contribuables soumis à imposition commune (mariés ou pacsés) : 500 000 € (3%) et 1 000 000 € (4%)
+
+        Par exception, un mécanisme de lissage est applicable lorsque les 3 conditions
+        cumulatives suivantes sont réunies (art. 223 sexies, II du CGI) :
+        1. les RFR des deux années précédentes (N-1 et N-2) sont inférieurs au premier seuil
+           d'imposition à la CEHR ;
+        2. le RFR de l'année N est supérieur à une fois et demie la moyenne des RFR N-1 et N-2 ;
+        3. le foyer fiscal a été soumis à l'IR en France pour plus de la moitié de son RFR
+           « mondial » au titre des années N-1 et N-2 (indication portée en case 8TD).
+
+        En cas de lissage, la cotisation est :
+          CEHR(revenu_ordinaire) + 2 × (CEHR(assiette_lissage) − CEHR(revenu_ordinaire))
+        où :
+          revenu_ordinaire = moyenne(RFR N-1, RFR N-2)
+          assiette_lissage = revenu_ordinaire + (RFR N − revenu_ordinaire) / 2
+
+        Tous les montants sont arrondis à l'euro selon l'article 1657 du CGI (arrondi
+        à l'euro le plus proche, 0,5 arrondi à l'euro supérieur).
+
+        Note : les règles spécifiques de changement de composition du foyer fiscal
+        entre les années N-2 et N ne sont pas prises en compte ici.
         '''
-        rfr = foyer_fiscal('rfr', period)
-        nb_adult = foyer_fiscal('nb_adult', period)
+        rfr = arrondi_fiscal(foyer_fiscal('rfr', period))
+        celibataire_ou_assimile = invert(foyer_fiscal('maries_ou_pacses', period))
         bareme = parameters(period).impot_revenu.contributions_exceptionnelles.contribution_exceptionnelle_hauts_revenus
 
-        return bareme.calc(rfr / nb_adult) * nb_adult
-        # TODO: Gérer le II.-1 du lissage interannuel ? (problème de non recours)
+        # --- Droit commun ---
+        cotisation_droit_commun = foyer_fiscal('contribution_exceptionnelle_hauts_revenus_sans_lissage', period)
+
+        # --- Lissage (art. 223 sexies, II) ---
+        appliquer_lissage = foyer_fiscal('contribution_exceptionnelle_hauts_revenus_appliquer_lissage', period)
+        rfr_n1 = arrondi_fiscal(foyer_fiscal('rfr', period.last_year))
+        rfr_n2 = arrondi_fiscal(foyer_fiscal('rfr', period.last_year.last_year))
+
+        # Les seuils du premier taux positif du barème
+        seuil_lissage = where(
+            celibataire_ou_assimile,
+            bareme.celibataire_ou_assimile.thresholds[1],
+            bareme.maries_ou_pacses.thresholds[1],
+            )
+
+        condition_1 = (rfr_n1 < seuil_lissage) & (rfr_n2 < seuil_lissage)
+        condition_2 = rfr >= 1.5 * ((rfr_n1 + rfr_n2) / 2)
+        condition_3 = invert(foyer_fiscal('f8td', period))
+
+        lissage = appliquer_lissage * condition_1 * condition_2 * condition_3
+
+        revenu_ordinaire = arrondi_fiscal((rfr_n1 + rfr_n2) / 2)
+        revenu_exceptionnel = rfr - revenu_ordinaire
+        assiette_lissage = arrondi_fiscal(revenu_ordinaire + revenu_exceptionnel / 2)
+
+        cehr_ordinaire = where(
+            celibataire_ou_assimile,
+            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(revenu_ordinaire)),
+            arrondi_fiscal(bareme.maries_ou_pacses.calc(revenu_ordinaire)),
+            )
+        cehr_assiette_lissage = where(
+            celibataire_ou_assimile,
+            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(assiette_lissage)),
+            arrondi_fiscal(bareme.maries_ou_pacses.calc(assiette_lissage)),
+            )
+        cotisation_lissage = cehr_ordinaire + (cehr_assiette_lissage - cehr_ordinaire) * 2
+
+        return where(lissage, cotisation_lissage, cotisation_droit_commun)
+
+
+class contribution_exceptionnelle_hauts_revenus_sans_lissage(Variable):
+    value_type = int
+    entity = FoyerFiscal
+    label = 'Contribution exceptionnelle sur les hauts revenus hors lissage'
+    definition_period = YEAR
+
+    def formula_2011_01_01(foyer_fiscal, period, parameters):
+        rfr = arrondi_fiscal(foyer_fiscal('rfr', period))
+        celibataire_ou_assimile = invert(foyer_fiscal('maries_ou_pacses', period))
+        bareme = parameters(period).impot_revenu.contributions_exceptionnelles.contribution_exceptionnelle_hauts_revenus
+
+        return where(
+            celibataire_ou_assimile,
+            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(rfr)),
+            arrondi_fiscal(bareme.maries_ou_pacses.calc(rfr)),
+            )
 
 
 class impot_revenu_avant_seuils_mise_recouvrement(Variable):
@@ -2355,7 +2446,7 @@ class correction_ir_seuils_recouvrement(Variable):
         impots_totaux_avant_imputations = iai + cehr + pfu - pfl
         impots_totaux_apres_imputations = iai + cehr + pfu - pfl - credits_impot - acomptes_ir
 
-        condition_1 = (impots_totaux_avant_imputations <= seuil_avant_imputations) * (impots_totaux_apres_imputations > 0)
+        condition_1 = (impots_totaux_avant_imputations < seuil_avant_imputations) * (impots_totaux_apres_imputations > 0)
         condition_2 = (impots_totaux_avant_imputations > seuil_avant_imputations) * (impots_totaux_apres_imputations > 0) * (impots_totaux_apres_imputations <= seuil_apres_imputations)
 
         condition_correction_seuils_mise_recouvrement = (condition_1 | condition_2)
@@ -2445,6 +2536,11 @@ class rfr(Variable):
         # TODO: On applique ici l'abattement de 10% mais idéalement il faudrait tenir compte des frais réels le cas échéant.
         prime_partage_valeur_exoneree_exceptionnelle = (foyer_fiscal.sum(prime_partage_valeur_exoneree_exceptionnelle_i) * 0.9)
 
+        # La part de la PPV non imposable (primes versées jusqu'au 31/12/2023, rémunération < 3 Smic)
+        # est exclue du RNI (article 81 du CGI) : elle est réintégrée ici, nette de l'abattement de 10 %.
+        prime_partage_valeur_non_imposable_i = foyer_fiscal.members('prime_partage_valeur_non_imposable', period)
+        prime_partage_valeur_non_imposable = (foyer_fiscal.sum(prime_partage_valeur_non_imposable_i) * 0.9)
+
         f3sb = where(imposition_au_bareme, f3sb, 0)
 
         return (
@@ -2454,6 +2550,7 @@ class rfr(Variable):
             + abattements_plus_values
             + f2dm + microentreprise
             + prime_partage_valeur_exoneree_exceptionnelle
+            + prime_partage_valeur_non_imposable
             )
 
         # TO CHECK : f3vb after 2015 (abattements sur moins-values = interdits)
@@ -3569,10 +3666,16 @@ class abat_spe(Variable):
         # Abattement pour rattachement d'enfants mari·é·s
         abattement_enfant_marie = abattements.enfant_marie
 
-        # Vecteur de foyers eligibles aux abattements spéciaux
+        # Nombre de personnes remplissant la condition d'âge ou d'invalidité
+        # (0, 1 ou 2) : l'abattement est doublé lorsque les deux membres du
+        # couple soumis à imposition commune remplissent les mêmes conditions
+        # (CGI, art. 157 bis ; BOI-IR-BASE-40). La conversion en entier est
+        # nécessaire car la somme de deux booléens numpy reste booléenne
+        # (True + True = True), ce qui comptait un couple éligible comme
+        # un seul contribuable et empêchait le doublement.
         foyers_eligibles = (
-            (((age_declarant >= 65) | declarant_invalide) & (age_declarant > 0))
-            + (((age_conjoint >= 65) | conjoint_invalide) & (age_conjoint > 0))
+            (((age_declarant >= 65) | declarant_invalide) & (age_declarant > 0)).astype(int)
+            + (((age_conjoint >= 65) | conjoint_invalide) & (age_conjoint > 0)).astype(int)
             )
 
         # Vecteur de montants d'abattement pour personnes âges ou invalides

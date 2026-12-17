@@ -1,5 +1,1053 @@
 # Changelog
 
+### 177.1.5 [#2852](https://github.com/openfisca/openfisca-france/pull/2852)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/12/2026
+* Zones impactées : `openfisca_france/parameters/marche_travail/salaire_minimum/smic`.
+* Détails :
+  - Met à jour le montant du SMIC suite à la revalorisation du 1e décembre 2026
+
+### 177.1.4 [#2841](https://github.com/openfisca/openfisca-france/pull/2841)
+
+* Évolution du système socio-fiscal.
+* Zones impactées : `prestations/aides_logement`.
+* Supprime l’arrondi intermédiaire du montant brut de l’aide au logement.
+* L’article D. 823-16 du CCH prévoit l’arrondi à l’euro inférieur après déduction des contributions sociales. La brochure ministérielle d’avril 2024 (section 4, p. 59) précise la règle applicable aux arrondis intermédiaires.
+
+### 177.1.3 [#2840](https://github.com/openfisca/openfisca-france/pull/2840)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : Toutes.
+* Zones impactées : `prestations/aides_logement`.
+* Détails :
+  - Applique le forfait de charges outre-mer à Saint-Barthélemy et Saint-Martin.
+
+### 177.1.2 [#2839](https://github.com/openfisca/openfisca-france/pull/2839)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : À partir du 01/01/2023.
+* Zones impactées : `prestations/aides_logement`.
+* Détails :
+  - Supprime la limite de six personnes à charge pour le plafond de loyer outre-mer.
+
+### 177.1.1 [#2835](https://github.com/openfisca/openfisca-france/pull/2835)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/ir.py`
+  - `tests/formulas/abattement_spe_personnes_agees.yaml`
+  - `tests/leximpact/2024/Z_couple_retraites_pension_1.5_SMIC_d3.yml`
+* Détails :
+  - L'abattement spécial des personnes âgées ou invalides (CGI, art. 157 bis) n'était jamais doublé pour un couple : l'éligibilité de chaque conjoint était additionnée comme un booléen (`True + True = True`), si bien que le compteur d'éligibles ne dépassait jamais 1. Un foyer dont les deux membres ont 65 ans ou plus et dont le revenu net imposable est inférieur à 27 670 € (millésime 2023) reçoit désormais 2 × 2 746 € s'il est sous 17 200 € et 2 × 1 373 € au-delà, comme la calculette de référence DGFiP et la doctrine (BOI-IR-BASE-40-20240618, § 60).
+  - Les foyers comptant un seul conjoint éligible et les personnes seules sont inchangés.
+  - Le scénario de régression `tests/leximpact/2024/Z_couple_retraites_pension_1.5_SMIC_d3.yml` (couple de retraités) porte de ce fait de nouvelles valeurs attendues : `ir_plaf_qf` 333,33 € → 179,55 €, `decote_gain_fiscal` 333 € → 180 € et `rfr`/`rni` 26 024,31 € → 24 626,31 €.
+
+
+## 177.1.0 [#2834](https://github.com/openfisca/openfisca-france/pull/2834)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : jusqu'au 31/12/2023 (à partir du 01/01/2024, l'exonération d'impôt sur le revenu dépend de la taille de l'entreprise, non modélisée).
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/ir.py`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/contributions_sociales/activite.py`
+  - `openfisca_france/model/revenus/activite/salarie.py`
+  - `tests/formulas/prime_partage_valeur.yaml`
+  - `tests/formulas/prime_partage_valeur_non_imposable.yaml`
+* Détails :
+  - La part de la prime de partage de la valeur (PPV) exonérée de cotisations sociales, versée à un salarié dont la rémunération des 12 derniers mois est inférieure à 3 Smic, n'est plus soumise à l'impôt sur le revenu, à la CSG et à la CRDS pour les primes versées jusqu'au 31/12/2023 (CGI, art. 81 ; loi n° 2022-1158 du 16/08/2022, art. 1.V ; BOSS, « mesures exceptionnelles / protection du pouvoir d'achat »). Elle se déclare en case 1AD de la déclaration 2042 et ne contribue au revenu fiscal de référence que par ce canal.
+  - Deux variables datées jusqu'au 31/12/2023 sont ajoutées : `ppv_eligibilite` (rémunération des 12 derniers mois inférieure à 3 Smic, symétrique de `ppv_eligibilite_exceptionnelle`) et `prime_partage_valeur_non_imposable` (part exonérée de cotisations × éligibilité). Cette part est retirée du `salaire_imposable` et de l'`assiette_csg_abattue`, et ajoutée au `salaire_net` et au revenu fiscal de référence (× 0,9, comme la part exceptionnelle).
+  - Cas de reproduction corrigé (2023, salaire de 20 966,40 € sur l'année, PPV de 3 000 €) : le montant du 1AJ passe de 19 993,77 € à 17 194,20 € et l'impôt de 198 € à 0 €. Au-delà de 3 Smic de rémunération, le comportement est inchangé (prime imposable).
+  - Les attendus d'impôt de `tests/formulas/prime_partage_valeur.yaml` sont alignés sur l'arrondi de la décote introduit par #2829 (par exemple −153 € → −152 €).
+
+
+### 177.0.5 [#2829](https://github.com/openfisca/openfisca-france/pull/2829)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes (seuil) ; à partir du 01/01/2014 (décote).
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/ir.py`
+  - `tests/formulas/recouvrement_seuil_61.yaml`
+  - `tests/formulas/prime_partage_valeur.yaml`
+* Détails :
+  - Seuil de mise en recouvrement : la cotisation initiale n'est plus annulée
+    lorsqu'elle est exactement égale à 61 € (CGI, art. 1657, 1 bis ;
+    BOI-IR-LIQ-20-20-40-20180704, § 60). Le second minimum de 12 € après
+    crédits est inchangé.
+  - Décote (formule depuis 2014) : calcul sur le barème plafonné arrondi à
+    l'euro le plus proche, demi-euro compté pour un (BOI-IR-LIQ-20-20-40-20180704,
+    § 50) ; le demi-euro de la décote est départagé vers le haut au lieu de
+    l'arrondi bancaire.
+  - Les attendus d'impôt de `tests/formulas/prime_partage_valeur.yaml` sont
+    actualisés d'un euro en conséquence (par exemple −153 € → −152 €).
+
+### 177.0.4 [#2847](https://github.com/openfisca/openfisca-france/pull/2847/changes)
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées : `openfisca_france/model/prestations/minima_sociaux/ppa.py`.
+* Détails :
+  - Pour déterminer l'éligibilité d'un étudiant à la prime d'activité uniquement ses revenus d'activités sont pris en compte. Or la variable qui était utilisée comprenait également l'AAH.
+
+### 177.0.3 [#2814](https://github.com/openfisca/openfisca-france/pull/2814)
+
+* Amélioration technique.
+* Détails :
+  - Évite la surcharge des erreurs et avertissements filtrés pour rendre plus robuste les tests. Plus d'info sur la [page dédiée](https://docs.pytest.org/en/4.6.x/warnings.html\#deprecationwarning-and-pendingdeprecationwarning) de la documentation de pytest.
+
+
+### 177.0.2 [#2844](https://github.com/openfisca/openfisca-france/pull/2844)
+
+* Amélioration technique.
+* Détails :
+  - Évite la surcharge des erreurs et avertissements filtrés pour rendre plus robuste les tests. Plus d'info sur la [page dédiée](https://docs.pytest.org/en/4.6.x/warnings.html\#deprecationwarning-and-pendingdeprecationwarning) de la documentation de pytest.
+
+### 177.0.1 [#2836](https://github.com/openfisca/openfisca-france/pull/2836)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2025.
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/travail_non_salarie`
+  - `openfisca_france/parameters/prelevements_sociaux/cotisations_taxes_independants_artisans_commercants`
+* Détails :
+  - Cotisation maladie-maternité des artisans et commerçants : applique le barème issu du décret n° 2024-688 (articles D621-1 et D621-2 du code de la sécurité sociale) au lieu du barème de 2020 codé en dur. Le taux moyen est interpolé linéairement entre 20 %, 40 %, 60 %, 110 %, 200 % et 300 % du PSS (0 % ; 1,5 % ; 4 % ; 6,5 % ; 7,7 % ; 8,5 %) ; au-delà de trois PSS, 8,5 % sur la fraction n'excédant pas trois PSS et 6,5 % sur l'excédent. Nouveaux paramètres dans `mmid/maladie_maternite`. Contribue à #1775.
+  - Cotisation de retraite complémentaire des artisans et commerçants : depuis le 01/01/2025, le premier taux (8,1 %) s'applique jusqu'au PSS et non plus jusqu'au plafond RCI (article D635-7 du code de la sécurité sociale). Les paramètres `sous_plafond_rci` et `entre_1_plafond_rci_et_4_plafonds_pss` gardent leur nom ; leur documentation précise le changement de borne en 2025.
+  - _L'assiette reste `rpns_imposables` : l'assiette unique de l'article L131-6 (revenu brut après abattement de 26 %) n'est pas encore modélisée._
+
+# 177.0.0 [#2833](https://github.com/openfisca/openfisca-france/pull/2833)
+
+* Amélioration technique.
+* Détails :
+  - Met à jour les dépendances avec `uv sync --upgrade`
+  - **Supprime le support de Python**
+    - 3.9 qui n'a [aucune mise à jour de sécurité depuis le 31/20/2025](https://www.python.org/downloads/release/python-3925/) et
+    - 3.10 qui n'en a pas depuis [01/10/2026](https://www.python.org/downloads/release/python-31022/).
+
+### 176.1.10 [#2808](https://github.com/openfisca/openfisca-france/pull/2808)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : Après janvier 2023.
+* Zones impactées :
+  - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+  - Supprime majoration personnes à charger outre mer après 2023
+
+### 176.1.9 [#2807](https://github.com/openfisca/openfisca-france/pull/2807)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : Toutes.
+* Zones impactées :
+    - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+    - Corrige inexactitude dom vs outer-mer calcul loyer référence aide logement
+
+### 176.1.8 [#2806](https://github.com/openfisca/openfisca-france/pull/2806)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+  - Corrige définition rapport loyers
+
+### 176.1.7 [#2805](https://github.com/openfisca/openfisca-france/pull/2805)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : Avant 2023.
+* Zones impactées :
+  - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+  - Majoration personnes à charge outre mer jusqu'au 01/01/2023
+
+### 176.1.6 [#2804](https://github.com/openfisca/openfisca-france/pull/2804)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `openfisca_france/model/prestations/aides_logement.py`
+* Détails:
+  - Outre-mer oubliés dans le calcul de loyer plafond
+
+### 176.1.5 [#2771](https://github.com/openfisca/openfisca-france/pull/2771/)
+
+* Evolution du systeme socio-fiscal
+* Périodes concernées : à partir du 11/01/2020 (calcul mensuel à partir de février 2020).
+* Zones impactees : prestations/aides_logement
+* Details :
+  - application du coefficient de réduction des logements meublés dans le calcul du loyer réel en APL ;
+  - harmonisation du traitement des logements meubles entre les differentes aides au logement ;
+  - conservation de la formule historique avant cette date, conformément au décret n° 2020-17, article 2.
+* Ces changements :
+  - corrigent ou ameliorent un calcul deja existant.
+
+### 176.1.4 [#2779](https://github.com/openfisca/openfisca-france/pull/2779)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2019
+* Zones impactées :
+    - `openfisca_france/prestations/aides_logement`
+    - `tests/formulas/aides_logement`
+* Détails :
+    - arrondi de la CRDS au centime d'euro inférieur
+    - arrondi de l'AL à l'euro inférieur
+    - annulation de la CRDS à Saint-Pierre-et-Miquelon
+
+### 176.1.3 [#2824](https://github.com/openfisca/openfisca-france/pull/2824)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026.
+* Zones impactées :
+  - `parameters/prelevements_sociaux/cotisations_secteur_public/ircantec/taux_cotisations_appeles/employeur/ircantec.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/cotisations_secteur_public/ircantec/taux_cotisations_appeles/salarie/ircantec.yaml`
+  - `parameters/prelevements_sociaux/cotisations_secteur_public/ircantec/taux_appel.yaml`
+* Détails :
+  - Met à jour le taux d'appel de cotisation IRCANTEC et les taux appelés
+
+### 176.1.2 [#2810](https://github.com/openfisca/openfisca-france/pull/2810)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/06/2026.
+* Zones impactées :
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/smic_reference.yaml`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/allegements.py`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/index.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/plafond.yaml`
+* Détails :
+  - Correction du smic pris en compte dans la réduction générale : le SMIC a été revalorisé en juin 2026, mais le décret n° 2026-509 prévoit que, pour le calcul de la réduction générale au titre de 2026, le SMIC à retenir reste celui applicable au 1er janvier 2026.
+
+
+### 176.1.1 [#2809](https://github.com/openfisca/openfisca-france/pull/2809)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/10/2026
+* Zones impactées :
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/l_plafonds_loyers/par_zone/zone_{1,2,3}/{personnes_seules,couples,un_enfant,majoration_par_enf_supp}.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/l_plafonds_loyers/coef_chambre_et_colocation/{coef_chambre,coef_colocation,personne_agee_handicapee}.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/c_forfait_charges/{cas_general,dom}/{cas_general,majoration_par_enfant}.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/c_forfait_charges/{cas_colocataires,dom_colocataires}/{beneficiaire_isole,couple_sans_enfant,majoration_par_enfant}.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/pp_particip_perso/p0_particip_min/p0_forfait.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/accession/formule/c_forfait_charges/{cas_general,par_personne_supplementaire}.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/accession/formule/c_forfait_charges/cas_coproprietaires/{beneficiaire_isole,couple_sans_enfant,majoration_par_personne_a_charge,index}.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/foyer/apl/formule/e_equiv_loyers_eligible/zone_{1,2,3}/{personne_isolee_sans_enfant,menage_seul,menage_ou_isole_avec_1_enfant,menage_ou_isole_avec_{2,3,4}_enfants,menage_ou_isole_par_enfant_en_plus}.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/foyer/al/formule/c_forfait_charges/{cas_general,par_personne_supplementaire}.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/foyer/al/formule/l_plafonds_loyers/{etudiants_en_chambre,etudiants_en_chambre_rehabilitee,personnes_agees,autres_personnes}/{personne_isolee,couple}.yaml`
+* Détails :
+  - Actualisation des paramètres des aides personnelles au logement au 1er octobre 2026, conformément à l’arrêté du 28 septembre 2026, portant une revalorisation de +1,15 %.
+  - Ajout des forfaits de charges des copropriétaires en secteur accession.
+
+## 176.1.0 [#2800](https://github.com/openfisca/openfisca-france/pull/XXXX)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 04/05/2026.
+* Zones impactées :
+  - `openfisca_france/parameters/prestations_sociales/education/alimentation/montant_repas_non_boursier.yaml`
+* Détails :
+  - Le repas au Crous à 1 € est désormais accessible à tous les étudiants, qu'ils soient boursiers ou non, depuis le 04/05/2026 : mise à jour du montant du repas pour les étudiants non-boursiers, qui passe de 3,30 € à 1 €.
+
+### 176.0.10 [#2763](https://github.com/openfisca/openfisca-france/pull/2763)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/02/2023.
+* Zones impactées :
+  - `openfisca_france/model/revenus/remplacement/are.py`
+  - `openfisca_france/model/revenus/activite/salarie.py`
+  - `openfisca_france/parameters/chomage/allocations_assurance_chomage/are/`
+  - `tests/chomage/are.yaml`
+* Détails :
+  - Modélisation de l'Allocation de Retour à l'Emploi (ARE) : éligibilité à l'ouverture de droits, durée d'indemnisation (brute, nette, avec coefficient de conjoncture), calcul du SJR et de la PRC, allocation journalière super brute et brute (taux plein et dégressif), prélèvements sociaux (PRC, CSG déductible, CSG non déductible, CRDS), allocation nette journalière et mensuelle.
+  - Ajout des variables `fin_dernier_contrat`, `motif_fin_contrat`, `motif_fin_dernier_contrat` dans `salarie.py`.
+  - Ajout de paramètres ARE dans `parameters/chomage/allocations_assurance_chomage/are/`.
+  - Ajout de 6 tests dans `tests/chomage/are.yaml`.
+
+### 176.0.9 [#2799](https://github.com/openfisca/openfisca-france/pull/2799)
+
+* Changement mineur.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `openfisca_france/model/prestations/aides_logement.py`
+* Détails :
+  - Applique les règles d'arrondi de Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au logement et de la prime de déménagement (NOR : LOGL1925404A) Article 14: RL est exprimé en pourcentage et arrondi à la deuxième décimale / TL est exprimé en pourcentage et arrondi à la troisième décimale
+
+### 176.0.8 [#2796](https://github.com/openfisca/openfisca-france/pull/2796)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/08/2026
+* Zones impactées :
+  - `openfisca_france/parameters/taxation_capital/epargne/livret_a/taux.yaml`
+* Détails :
+  - Mise à jour du taux d'intérêts du livret A
+
+### 176.0.7 [#2712](https://github.com/openfisca/openfisca-france/pull/2712)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital.py`
+* Détails :
+  - Correction doublon dans allègements de hausse de csg du capital
+
+### 176.0.6 [#2784](https://github.com/openfisca/openfisca-france/pull/2784)
+
+* Évolution du système socio-fiscal
+* Périodes concernées : partir du 01/01/2022
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/variables_reductions_credits.py`
+  - `openfisca_france/parameters/impot_revenu/calcul_reductions_impots/souscriptions/pme/souscription_capital/taux_jei.yaml`
+  - `openfisca_france/parameters/impot_revenu/calcul_reductions_impots/souscriptions/pme/souscription_capital/taux_jeir.yaml`
+  - `tests/calculateur_impots/yaml/reduc_cappme.yaml`
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/reductions_impot_plafonnees.py`
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/reductions_impot_deplafonnees.py`
+  - `openfisca_france/parameters/impot_revenu/calcul_reductions_impots/souscriptions/pme/souscription_capital/plafond_jei.yaml`
+  - `openfisca_france/parameters/impot_revenu/calcul_reductions_impots/souscriptions/pme/souscription_capital/plafond_jeir.yaml`
+* Détails :
+  - Création de la formule sur 2021-2025
+  - Ajout des paramètres pour les JEI et JEIR (plafond et taux)
+  - Mise à jour du test cappme
+  - Ajout des variables nécessaires
+
+### 176.0.5 [#2783](https://github.com/openfisca/openfisca-france/pull/2783)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2023.
+* Zones impactées : `openfisca_france/model/prelevements_obligatoires/impot_revenu/credits_impot.py` et `tests/calculateur_impots/yaml/credit_invest_forestier.yaml`
+* Détails :
+  - Mise à jour de la formule pour 2025 corrections sur 2024 et 2023
+  - ajout et correction des tests sur la période
+
+### 176.0.4 [#2786](https://github.com/openfisca/openfisca-france/pull/2786)
+
+* Changement mineur
+* Périodes concernées : à partir du 01/01/2025
+* Zones impactées : `openfisca_france/parameters/impot_revenu/calcul_revenus_imposables/deductions/abatpro/max.yaml`.
+* Détails :
+  - Corrige une typo sur une date
+
+### 176.0.3 [#2778](https://github.com/openfisca/openfisca-france/pull/2778)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/07/2022
+* Zones impactées :
+    - `openfisca_france/prestations/aides_logement`
+    - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/pp_particip_perso/r0_abattement/saint_pierre_et_miquelon/*`
+    - `tests/formulas/aides_logement`
+* Détails :
+    - ajout du barème R0 applicable a Saint-Pierre-et-Miquelon
+    - application de la montée en charge specifique au territoire
+
+### 176.0.2 [#2777](https://github.com/openfisca/openfisca-france/pull/2777)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2019.
+* Zones impactées :
+    - `openfisca_france/prestations/aides_logement`
+    - `tests/formulas/aides_logement`
+* Détails :
+    - ajout de Saint-Barthelemy et Saint-Martin dans le champ du barème outre-mer des aides au logement
+    - la variable dédiée est `residence_aides_logement_outre_mer`
+    - correction des composantes TF, R0 et des montants dérivés pour les ménages concernés
+
+### 176.0.1 [#2776](https://github.com/openfisca/openfisca-france/pull/2776)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2020.
+* Zones impactées :
+    - `openfisca_france/prestations/aides_logement`
+    - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/pp_particip_perso/r0_abattement/outre_mer/*`
+    - `tests/formulas/aides_logement`
+* Détails :
+    - ajout du barème `R0` outre-mer pour les ménages avec une personne à charge
+    - ajout de la valeur 2022 et correction des périodes 2020-2021
+
+# 176.0.0 [#2775](https://github.com/openfisca/openfisca-france/pull/2775)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2020 au 31/12/2021 pour le barème specifique, puis articulation avec le bareme outre-mer a partir du 01/01/2022.
+* Zones impactées :
+    - `openfisca_france/prestations/aides_logement`
+    - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/pp_particip_perso/r0_abattement/mayotte/*`
+* Détails :
+    - correction des valeurs du `R0` spécifique à Mayotte en 2020 et 2021
+    - prise en compte du barème mahorais dans la formule de calcul
+    - borne de ce barème a sa période légale d'application
+    - utilisation du bareme outre-mer à partir de 2022
+    - suppression de l'annulation du montant locatif à Mayotte
+    - `aide_logement_montant_brut_avant_degressivite` est découpé en `aide_logement_montant_selectionne_avant_seuil` puis `aide_logement_montant_brut_avant_degressivite`.
+    - `aide_logement_participation_personnelle` est découpé en :
+        + `aide_logement_ressources_apres_abattement` (`Rp`),
+        + `aide_logement_taux_participation_personnelle` (`Tp`),
+        + `aide_logement_participation_ressources` (`Rp*Tp`),
+        + `aide_logement_participation_minimale` (`P0`),
+        + `aide_logement_participation_personnelle` (`aide_logement_participation_personnelle`).
+
+### 175.1.10 [#2785](https://github.com/openfisca/openfisca-france/pull/2785)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2025.
+* Zones impactées :
+  - `openfisca_france/parameters/impot_revenu/calcul_revenus_imposables`
+  - `openfisca_france/parameters/prelevements_sociaux`
+  - `openfisca_france/parameters/taxation_capital/epargne/livret_epargne_populaire`
+* Détails :
+  - Mise à jours de paramètres d'impôt et de prélèvements sociaux
+
+### 175.1.9 [#2773](https://github.com/openfisca/openfisca-france/pull/2773)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : Jusqu'au 31/12/2022 pour le plafonnement ; à partir du 01/01/2023 pour sa suppression.
+* Zones impactées :
+    - `openfisca_france/model/prestations/aides_logement`
+    - `tests/formulas/aides_logement`
+* Détails :
+    - Plafonnement du `R0` DOM à six personnes à charge jusqu'en 2022
+    - Correction de la fin du plafonnement du loyer de référence DOM
+    - Suppression du plafonnement à partir de 2023 lorsque le barème ne le prévoit plus
+
+### 175.1.8 [#2772](https://github.com/openfisca/openfisca-france/pull/2772)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : À partir du 01/07/1994.
+* Zones impactées :
+    - `openfisca_france/model/prestations/aides_logement`
+    - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/c_forfait_charges/*`
+* Détails :
+    - Ajoute des forfaits de charges outre-mer pour le calcul des aides au logement, cas général et colocation
+    - Création de la variables nécessaires, et utilisation dans le calcul
+
+### 175.1.7 [#2770](https://github.com/openfisca/openfisca-france/pull/2770)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : À partir du 01/01/2002.
+* Zones impactées :
+    - `openfisca_france/model/prestations/aides_logement.py`
+    - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/l_plafonds_loyers/coef_chambre_et_colocation`
+    - `openfisca_france/model/caracteristiques_socio_demographiques/logement.py`
+* Détails :
+    - Prend en compte du cas d'hébergement onéreux des personnes âgées ou handicapées dans le coefficient `chambre`.
+    - Création de la variables nécessaires, et utilisation pour calculer le coefficient applicable
+
+### 175.1.6 [#2768](https://github.com/openfisca/openfisca-france/pull/2768)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : À partir du 01/01/2023
+* Zones impactées : `openfisca_france/model/prestations/aides_logement`
+* Détails :
+    - Corrige le taux `TF` en métropole pour les ménages ayant au moins 4 personnes à charge
+    - L'erreur sommait le taux pour 4, 5, et ≥6 personnes à charge
+
+### 175.1.5 [#2766](https://github.com/openfisca/openfisca-france/pull/2766)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/07/2022 au 31/12/2022.
+* Zones impactées : `parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/pp_particip_perso/r0_abattement/cas_general/*`.
+* Détails :
+  - Ajout des valeurs du forfait `R0` applicables au 1er juillet 2022.
+  - Mise à jour des valeurs pour les personnes seules, les couples et les ménages avec une à six personnes à charge.
+  - Ajout de la majoration applicable par personne à charge au-delà de six.
+  - Valeurs fixées par l'article 1 de l'arrêté du 29 juillet 2022 (https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000046114998).
+
+### 175.1.4 [#2781](https://github.com/openfisca/openfisca-france/pull/2781)
+
+* Évolution du système socio-fiscal
+* Périodes concernées : à partir du 01/01/2022.
+* Zones impactées : `openfisca_france/model/prelevements_obligatoires/impot_revenu/reductions_impot_iom.py` et `openfisca_france/model/prelevements_obligatoires/impot_revenu/variables_reductions_credits.py`
+* Détails :
+- ajout de la formule de calcul de doment sur 2022, 23, 24, 25
+- création des variables nécessaire
+
+### 175.1.3 [#2780](https://github.com/openfisca/openfisca-france/pull/2780)
+
+* Évolution du système socio-fiscal
+* Périodes concernées : jusqu'au 31/12/2025. | à partir du 01/01/2021.
+* Zones impactées : `openfisca_france\model\prelevements_obligatoires\impot_revenu\variables_reductions_credits.py`. et `openfisca_france\model\prelevements_obligatoires\impot_revenu\reductions_impot_iom.py`
+* Détails :
+- Dans class(doment) de reductions_impot_iom.py :
+- correction des formules de calculs de taux dans les formules de 2020 et 2021, les valeurs avant 2015 sont toujours effectives jusqu'en 2024
+- ajout dans la formule 2021 du doment des variables d'investissements de 2021
+- création des formules de 2022 à 2025
+- Dans variables_reductions_credits.py
+- ajout des nouvelles variables
+
+### 175.1.2 [#2761](https://github.com/openfisca/openfisca-france/pull/2761)
+
+* Évolution du système socio-fiscal
+* Périodes concernées : À partir du 01/01/2007.
+* Zones impactées : `parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/pp_particip_perso/tp_taux/tf_taille_famille/metropole/avec_6_enfants`
+* Détails :
+  - Correction de la valeur du paramètre TF pour les ménages avec 6 enfants dans les aides au logement.
+
+### 175.1.1 [#2654](https://github.com/openfisca/openfisca-france/pull/2654)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2019.
+* Zones impactées :
+  - parameters/impot_revenu/calcul_reductions_impot/investissements_immobiliers/duflot_pinel_denormandie
+  - model/prelevements_obligatoires/impot_revenu/reductions_impot_plafonnees.py
+* Détails :
+- Met à jour les dernières années de la réduction duflot-pinel-denormandie, Scellier et Malraux.
+
+## 175.1.0 [#2782](https://github.com/openfisca/openfisca-france/pull/2782)
+
+* Modifications des dépendances.
+* Périodes concernées : toutes.
+* Zones impactées : `pyproject.toml`.
+* Détails :
+  - Restriction de la version de numpy pour permettre les tests en python 3.13.
+  - Reprend également [#2765](https://github.com/openfisca/openfisca-france/pull/2765) pour faire passer la CI : [#2760](https://github.com/openfisca/openfisca-france/pull/2760) a permis de considérer le CHANGELOG comme un fichier non-fonctionnel pour en permettre l'édition sans publication d'une nouvelle version, mais la détection de l'édition du CHANGELOG se reposait sur le fait qu'il soit un fichier fonctionnel, ce qui a eu pour conséquence d'empêcher toute détection de l'édition du CHANGELOG.
+
+### 175.0.45 [#2756](https://github.com/openfisca/openfisca-france/pull/2756)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : 2026.
+* Zones impactées : `parameters/prestations_sociales/aides_logement/reduction_loyer_solidarite/montant/*`.
+* Détails :
+  - Mise à jour des montants de juin 2026.
+  - Suppression des valeurs de janvier 2026, qui correspondaient à la limite du montant et pas au montant lui-même (cf historique de https://www.legifrance.gouv.fr/loda/id/JORFARTI000036650016#JORFARTI000036650016).
+
+### 175.0.44 [#2754](https://github.com/openfisca/openfisca-france/pull/2754)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/03/2026.
+* Zones impactées :
+  - `openfisca_france/model/prestations/prestations_familiales/af.py`
+  - `openfisca_france/parameters/prestations_sociales/prestations_familiales/prestations_generales/af/af_maj/maj_age_deux_enfants/age1.yaml`
+  - `tests/formulas/af_majoration_age_2026.yaml`
+* Détails :
+  - Prise en compte du décret n° 2026-138 du 27 février 2026 portant à dix-huit ans l'âge de la majoration des allocations familiales.
+  - Passage du seuil d'âge de la majoration des allocations familiales de 14 à 18 ans à partir du 1er mars 2026.
+  - Application de la clause transitoire prévue par le décret : les enfants nés avant le 1er mars 2012 conservent l'ancien seuil de 14 ans ; les enfants nés à partir du 1er mars 2012 relèvent du nouveau seuil de 18 ans.
+  - Lorsque `date_naissance` est renseignée, elle est utilisée pour déterminer précisément le régime applicable.
+  - Lorsque `date_naissance` n'est pas renseignée, le régime applicable est approximé à partir de `age` et de la période de calcul afin d'éviter l'utilisation implicite de la valeur par défaut de `date_naissance`.
+  - Cette approximation ne permet pas de trancher tous les cas autour de la date pivot du 1er mars 2012 : le calcul exact de la clause transitoire nécessite de renseigner `date_naissance`.
+  - Ajout de tests sur la date de naissance pivot du 1er mars 2012 et sur le fallback lorsque seule la variable `age` est renseignée.
+
+### 175.0.43 [#2737](https://github.com/openfisca/openfisca-france/pull/2737)
+
+* Changement mineur.
+* Périodes concernées : 2026.
+* Zones impactées : `openfisca_france/parameters/prelevements_sociaux/cotisations_taxes_independants_artisans_commercants/ret_ac/*`.
+* Détails :
+  - Revalorisation du plafond du RCI
+
+### 175.0.42 [#2745](https://github.com/openfisca/openfisca-france/pull/2745)
+
+* Amélioration technique.
+* Périodes concernées : toutes.
+* Zones impactées : `parameters/impot_revenu/contributions_exceptionnelles/contribution_exceptionnelle_hauts_revenus/index.yaml`.
+* Détails :
+  - Ajoute un `index.yaml` manquant
+
+### 175.0.41 [#2757](https://github.com/openfisca/openfisca-france/pull/2757)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/06/2026.
+* Zones impactées :
+    - `openfisca_france/parameters/marche_travail/salaire_minimum/smic/smic_b_horaire.yaml`
+    - `openfisca_france/parameters/marche_travail/salaire_minimum/smic/smic_b_mensuel.yaml`
+* Détails :
+  - Revalorisation du SMIC au 1er juin 2026
+
+### 175.0.40
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2024.
+* Zones impactées :
+    - `openfisca_france/model/prestations/autonomie.py`
+    - `openfisca_france/parameters/prestations_sociales/prestations_etat_de_sante/perte_autonomie_personnes_agees/apa_domicile/*`
+    - `openfisca_france/parameters/prestations_sociales/prestations_etat_de_sante/perte_autonomie_personnes_agees/mtp.yaml`
+* Détails :
+  - Correction du calcul APA établissement pour les couples (utilisation des ressources proratisées).
+  - Correction du calcul de la participation APA domicile : les fractions du plan d'aide (A1, A2, A3) sont des seuils cumulatifs en parts de MTP conformément à l'article R. 232-11 du CASF.
+  - Remplacement de la valeur en dur 0.725 par le paramètre `seuil_inferieur` dans le calcul de la participation APA domicile.
+  - Ajout de la référence à l'article R232-19 du CASF.
+  - Mise à jour de la MTP et des paramètres APA domicile.
+
+### 175.0.39 [#2718](https://github.com/openfisca/openfisca-france/pull/2718)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2011.
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/__init__.py`
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/ir.py`
+* Détails :
+  - Ajoute une fonction `arrondi_fiscal` appliquant l'arrondi fiscal à l'euro (art. 1657 du CGI : fraction de 0,5 arrondie à l'euro supérieur).
+  - Applique cet arrondi au calcul de `contribution_exceptionnelle_hauts_revenus`.
+  - Typage de la variable CEHR en entier (`int`) pour refléter un montant arrondi à l'euro.
+
+### 175.0.38 [#2719](https://github.com/openfisca/openfisca-france/pull/2719)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2011.
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/ir.py`
+  - `openfisca_france/model/revenus/autres.py`
+  - `openfisca_france/parameters/impot_revenu/contributions_exceptionnelles/contribution_exceptionnelle_hauts_revenus.yaml`
+  - `tests/formulas/` liés à l'impôt.
+* Détails :
+  - Implémente le mécanisme de lissage de la CEHR (conditions cumulatives N, N-1, N-2) dans `contribution_exceptionnelle_hauts_revenus`.
+  - Sépare le barème CEHR entre `celibataire_ou_assimile` et `maries_ou_pacses`.
+  - Corrige `f8td` (suppression de la fin de validité 2014 et libellé explicite).
+  - Ajoute/ajuste des tests de CEHR, incluant des cas avec lissage et sans lissage.
+  - Introduit l'arrondi des montants conformément aux règles prévues à l'article 1657 du CGI
+
+### 175.0.37 [#2732](https://github.com/openfisca/openfisca-france/pull/2732)
+
+* Changement mineur.
+* Périodes concernées : 2025.
+* Zones impactées :
+    - `openfisca_france/parameters/prestations_sociales/aides_logement/logement_social/plu/*`
+* Détails :
+  - Mise à jour des `last_value_still_valid_on`, sur les paramètres dont la nouvelle valeur a pu être trouvée avec un bon niveau de fiabilité.
+
+### 175.0.36 [#2733](https://github.com/openfisca/openfisca-france/pull/2733)
+
+* Changement mineur.
+* Périodes concernées : aucune.
+* Zones impactées :
+    - `openfisca_france/parameters/taxation_capital/impot_fortune_immobiliere_ifi_partir_2018/*`
+    - `openfisca_france/parameters/taxation_capital/prelevement_forfaitaire/liberatoire_assurance_vie/*`
+    - `openfisca_france/parameters/taxation_capital/prelevement_forfaitaire/partir_2018/*`
+    - `openfisca_france/parameters/taxation_capital/prelevements_sociaux/csg/taux_deductible/revenus_du_patrimoine.yaml`
+    - `openfisca_france/parameters/taxation_capital/prelevements_sociaux/prelevements_solidarite/produits_de_placement.yaml`
+* Détails :
+  - Mise à jour des `last_value_still_valid_on`, sur les paramètres dont la nouvelle valeur a pu être trouvée avec un bon niveau de fiabilité.
+
+### 175.0.35 [#2729](https://github.com/openfisca/openfisca-france/pull/2729)
+
+* Changement mineur.
+* Périodes concernées : 2025.
+* Zones impactées :
+  - `openfisca_france/parameters/marche_travail/salaire_minimum/minstage/taux_gratification_min.yaml`
+  - `openfisca_france/parameters/marche_travail/remuneration_dans_fonction_publique/sft/*`
+  - `openfisca_france/parameters/marche_travail/remuneration_dans_fonction_publique/indemnite_residence/min.yaml`
+* Détails :
+    - Mise à jour des `last_value_still_valid_on`, sur les paramètres dont la nouvelle valeur a pu être trouvée avec un bon niveau de fiabilité.
+
+### 175.0.34 [#2736](https://github.com/openfisca/openfisca-france/pull/2736)
+
+* Changement mineur.
+* Périodes concernées : aucune
+* Zones impactées : `openfisca_france/parameters/impot_revenu/calcul_impot_revenu/pv/actions_gratuites/*`.
+* Détails :
+  - Ajout de références législatives
+
+### 175.0.33 [#2731](https://github.com/openfisca/openfisca-france/pull/2731)
+
+* Changement mineur.
+* Périodes concernées : 2025.
+* Zones impactées :
+    - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/foyer/al/formule/l_plafonds_loyers/autres_personnes/personne_isolee.yaml`
+    - `openfisca_france/parameters/prestations_sociales/prestations_etat_de_sante/invalidite/aah/age_legal_retraite.yaml`
+    - `openfisca_france/parameters/prestations_sociales/prestations_familiales/education_presence_parentale/aeeh/complement_allocation/categorie_6.yaml`
+    - `openfisca_france/parameters/prestations_sociales/prestations_familiales/petite_enfance/paje/paje_prepare/periode_ref_8_trimestres_cotis_vieillesse/un_enfant.yaml`
+    - `openfisca_france/parameters/prestations_sociales/prestations_familiales/prestations_generales/af/af_cm/age3.yaml`
+    - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minima_sociaux/cs/css/forfait_logement_avec_al/*`
+    - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minima_sociaux/rsa/rsa_maj/majoration_isolement_en_base_rsa/*`
+    - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/foyer/al/formule/l_plafonds_loyers/autres_personnes/couple.yaml`
+    - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/autre_solidarite/covid19/indemnite_ap/plancher.yaml`
+* Détails :
+  - Mise à jour des `last_value_still_valid_on`, sur les paramètres dont la nouvelle valeur a pu être trouvée avec un bon niveau de fiabilité.
+
+### 175.0.32 [#2741](https://github.com/openfisca/openfisca-france/pull/2741)
+
+* Changement mineur.
+* Périodes concernées : toutes.
+* Zones impactées : `openfisca_france/parameters/taxation_capital/epargne/livret_epargne_populaire/baremes.yaml`.
+* Détails :
+  - Séparation du paramètre `livret_epargne_populaire/baremes.yaml`
+
+### 175.0.31 [#2730](https://github.com/openfisca/openfisca-france/pull/2730)
+
+* Changement mineur.
+* Périodes concernées : 2025.
+* Zones impactées :
+    - `openfisca_france/parameters/prelevements_sociaux/autres_taxes_participations_assises_salaires/*`
+    - `openfisca_france/parameters/prelevements_sociaux/contributions_assises_specifiquement_accessoires_salaire/*`
+    - `openfisca_france/parameters/prelevements_sociaux/contributions_sociales/csg/activite/indemnite_compensatrice_fonctionnaires.yaml`
+* Détails :
+  - Mise à jour des `last_value_still_valid_on`, sur les paramètres dont la nouvelle valeur a pu être trouvée avec un bon niveau de fiabilité.
+
+### 175.0.30 [#2728](https://github.com/openfisca/openfisca-france/pull/2728)
+
+* Changement mineur.
+* Périodes concernées : 2025.
+* Zones impactées :
+  - `openfisca_france/parameters/impot_revenu/credits_impots/cotisations_syndicales/taux.yaml`
+  - `openfisca_france/parameters/impot_revenu/credits_impots/cotisations_syndicales/plafond.yaml`
+  - `openfisca_france/parameters/impot_revenu/contributions_exceptionnelles/contribution_revenus_locatifs/seuil.yaml`
+  - `openfisca_france/parameters/impot_revenu/calcul_reductions_impots/outremer_investissement/doment/retrocession/taux_retro_2.yaml`
+  - `openfisca_france/parameters/impot_revenu/calcul_reductions_impots/investissements_immobiliers/*`
+  - `openfisca_france/parameters/impot_revenu/calcul_reductions_impots/investissement_forestier/depenses_investissement_forestier/travaux/taux_adhesion_org_producteurs.yaml`
+  - `openfisca_france/parameters/impot_revenu/calcul_impot_revenu/pv/pvce.yaml`
+  - `openfisca_france/parameters/impot_revenu/calcul_impot_revenu/pv/bspce/taux_plus_3_ans_pre_2018.yaml`
+* Détails :
+  - Mise à jour des `last_value_still_valid_on`, sur les paramètres dont la nouvelle valeur a pu être trouvée avec un bon niveau de fiabilité.
+  - Mise à jour de la valeur du plafond des déficits agricoles de l'Imputation sur le revenu global.
+
+### 175.0.29 [#2738](https://github.com/openfisca/openfisca-france/pull/2738)
+
+* Changement mineur.
+* Périodes concernées : 2026
+* Zones impactées : `openfisca_france/parameters/prelevements_sociaux/professions_liberales/auto_entrepreneur/cotisations_prestations/*`.
+* Détails :
+  - Augmentation du taux de cotisation BNC
+
+### 175.0.28 [#2740](https://github.com/openfisca/openfisca-france/pull/2740)
+
+* Changement mineur.
+* Périodes concernées : à partir du 01/04/2026.
+* Zones impactées :
+  - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minima_sociaux/ppa/pa_m/bonification/seuil_max_bonification.yaml`
+  - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minima_sociaux/ppa/pa_m/bonification/taux_bonification_max.yaml`
+  - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minima_sociaux/ppa/pa_m/montant_de_base.yaml`
+  - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minima_sociaux/rsa/rsa_m/montant_de_base_du_rsa.yaml`
+  - `openfisca_france/parameters/chomage/allocations_assurance_chomage/ass/montant_plein.yaml`
+  - `openfisca_france/parameters/chomage/allocations_assurance_chomage/ass/montant_plein_mayotte.yaml`
+  - `openfisca_france/parameters/chomage/preretraites/aer/montant_journalier.yaml`
+  - `openfisca_france/parameters/prestations_sociales/prestations_etat_de_sante/invalidite/aah/montant.yaml`
+  - `openfisca_france/parameters/prestations_sociales/prestations_familiales/bmaf/bmaf.yaml`
+  - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/autre_solidarite/ata/montant_journalier.yaml`
+* Détails :
+  -  Mise à jour des paramètres de prestations au 1er avril 2026.
+
+### 175.0.27 [#2725](https://github.com/openfisca/openfisca-france/pull/2725)
+
+* Changement mineur.
+* Périodes concernées : à partir du 01/04/2022.
+* Zones impactées :
+  -  `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minima_sociaux/accident_travail/rente/salaire_net/salaire_minimum.yaml`
+  - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minima_sociaux/accident_travail/rente/taux/*`
+* Détails :
+  - Mise à jours des valeurs.
+
+### 175.0.26 [#2723](https://github.com/openfisca/openfisca-france/pull/2723)
+
+* Changement mineur.
+* Périodes concernées : 2025.
+* Zones impactées :
+  - `parameters/prestations_sociales/prestations_familiales/education_presence_parentale/ars/ars_cond/age_entree_primaire.yaml`
+  - `parameters/prestations_sociales/aides_logement/allocations_logement/locatif/coefficients_degressivite_suppression/*`
+* Détails :
+  - Mise à jour des `last_value_still_valid_on`, sur les paramètres dont la nouvelle valeur a pu être trouvée avec un bon niveau de fiabilité.
+### 175.0.25 [#2724](https://github.com/openfisca/openfisca-france/pull/2724)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 1988-07-01.
+* Zones impactées : `parameters/prestations_sociales/aides_logement/allocations_logement/foyer/k_coef_prise_en_charge/n_nombre_parts/apl/*.yaml`.
+* Détails :
+  - Mise à jour des `last_value_still_valid_on`.
+
+### 175.0.24 [#2726](https://github.com/openfisca/openfisca-france/pull/2726)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/10/2025.
+* Zones impactées :
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/accession/formule/c_forfait_charges/cas_general.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/accession/formule/c_forfait_charges/par_personne_supplementaire.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/foyer/al/formule/c_forfait_charges/cas_general.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/foyer/al/formule/c_forfait_charges/par_personne_supplementaire.yaml`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement/locatif/formule/c_forfait_charges/cas_colocataires/majoration_par_enfant.yaml`
+* Détails :
+  - Mise à jour des forfaits de charges des allocations logement (accession, foyer AL, locatif colocation) au 01/10/2025 conformément à l'[arrêté du 05/09/2025](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052212770).
+  - Cas général : 59.97 → 60.59 €
+  - Par personne supplémentaire : 13.60 → 13.74 €
+  - Majoration par enfant (colocataires) : 13.60 → 13.74 €
+
+### 175.0.23 [#2717](https://github.com/openfisca/openfisca-france/pull/2717)
+
+* Amélioration technique.
+* Périodes concernées : toutes.
+* Zones impactées : `pyproject.toml`.
+* Détails :
+  - Mise à jour de pre-commit (#2703) et flake8 (#2656)
+  - Les groupes de dépendances `taxipp` et `casd-dev` sont supprimés
+
+### 175.0.22 [#2700](https://github.com/openfisca/openfisca-france/pull/2710)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées :
+  - `openfisca_france/model/prestations/transport.py`
+  - `openfisca_france/parameters/prestations_sociales/transport/permis_de_conduire/aide_financement_permis_apprenti.yaml`
+  - `tests/formulas/aide_financement_permis_apprenti.yaml`
+* Détails :
+  - Met fin à l’aide au financement du permis de conduire pour les apprentis en 2026.
+
+## 175.0.21 [#2709](https://github.com/openfisca/openfisca-france/pull/2709)
+
+- Évolution du système socio-fiscal.
+- Périodes concernées : à partir du 01/03/2025
+- Zones impactées :
+    - `/parameters/prestations_sociales/education/pass_culture/montants.yaml`
+- Détails :
+    - Mise à jour des montants
+
+### 175.0.20 [#2708](https://github.com/openfisca/openfisca-france/pull/2708)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital.py`
+  - `tests/capital/cotisations_sociales_capital.yaml`.
+* Détails :
+  - Suppression des rentes viagères à titre onéreux des allègements de hausse de csg du capital
+
+### 175.0.19 [#2773](https://github.com/openfisca/openfisca-france/pull/2773)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/04/2026
+* Zones impactées : `parameters/prestations_sociales/prestations_familiales/prestations_generales/af/af_maj/maj_age_deux_enfants`.
+* Détails :
+  - Met à jour l'age de la majoration
+
+### 175.0.18 [#2705](https://github.com/openfisca/openfisca-france/pull/2705)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées : `openfisca_france/parameters/impot_revenu`.
+* Détails :
+  - Ajout des last_value_still_valid_on pour les paramètres mis à jour par la loi de finances pour 2026
+  - Mets à jours deux paramètres
+
+### 175.0.17 [#2696](https://github.com/openfisca/openfisca-france/pull/2696)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2025.
+* Zones impactées : `parameters/impot_revenu/contributions_exceptionnelles/contribution_differentielle_hauts_revenus/*`.
+* Détails :
+  - Modification mineure de la CDHR.
+  - Ajout du mécanisme d'acompte et de pénalité.
+  - Ajout de tests.
+
+### 175.0.16 [#2695](https://github.com/openfisca/openfisca-france/pull/2695)
+
+* Évolution du système socio-fiscal. Changement mineur.
+* Périodes concernées : à partir du 01/01/2025.
+* Zones impactées : `parameters/impot_revenu`.
+* Détails :
+  - Mise à jour du barème de l'IR et des autres paramètres dans l'article 4 de la LF 2026.
+  - Mise à jour du plafond coluche
+
+### 175.0.15 [#2697](https://github.com/openfisca/openfisca-france/pull/2697)
+
+* Amélioration technique.
+* Périodes concernées : toutes.
+* Zones impactées : `*`.
+* Détails :
+  - Mise en place de `pre-commit` pour contrôler la mise en forme lors du commit.
+  - Documenter comment l'installer.
+  - Correction des erreurs de lint existantes.
+  - Exclusion des erreurs `BLK100 Black would make changes.`.
+
+### 175.0.14 [#2699](https://github.com/openfisca/openfisca-france/pull/2699)
+
+* Amélioration technique.
+* Périodes concernées : toutes.
+* Zones impactées : `.conda/*`.
+* Détails :
+  - Suppression de la publication Conda, qui n'est plus utilisée.
+
+### 175.0.13 [#2690](https://github.com/openfisca/openfisca-france/pull/2690)
+
+* Changement mineur.
+* Périodes concernées : 2021 à maintenant
+* Zones impactées :
+- `parameters/taxation_capital/epargne/*`
+
+* Détails :
+  - Mise à jour de `last_value_still_valid_on`.
+  - Revalorisation des barèmes du LEP.
+  - Ajoute des tests.
+
+### 175.0.12 [#2694](https://github.com/openfisca/openfisca-france/pull/2694)
+
+* Changement mineur.
+* Périodes concernées : -
+* Zones impactées :
+- `parameters/prestations_sociales/education/bourses/enseignement_superieur/criteres_sociaux/*`
+- `parameters/prestations_sociales/prestations_etat_de_sante/invalidite/aah/majoration_plafond/majoration_plafond_couple.yaml`
+- `parameters/prestations_sociales/prestations_familiales/education_presence_parentale/aeeh/age_maximum_enfant.yaml`
+- `parameters/prestations_sociales/prestations_familiales/petite_enfance/paje/paje_plaf/ne_adopte_apres_04_2018/majorations_enfants/*`
+- `parameters/prestations_sociales/prestations_familiales/prestations_generales/af/af_maj/maj_age_deux_enfants/age1.yaml`
+- `parameters/prestations_sociales/solidarite_insertion/minima_sociaux/accident_travail/rente/salaire_net/bareme.yaml`
+- `parameters/marche_travail/remuneration_dans_fonction_publique/indicefp/*`
+- `parameters/prestations_sociales/aides_logement/allocations_logement/*`
+- `openfisca_france/parameters/chomage/allocations_assurance_chomage/ass/*`
+- `prestations_sociales.aides_logement.allocations_logement.locatif.formule.pp_particip_perso.tp_taux.tf_taille_famille.dom.*`
+- `parameters/impot_revenu/calcul_reductions_impots/investissements_immobiliers/invlst/*`
+
+* Détails :
+  - Mise à jour de valeurs, références et `last_value_still_valid_on`.
+  - Extinction des paramètres inutilisés.
+
+### 175.0.11 [#2691](https://github.com/openfisca/openfisca-france/pull/2691)
+
+* Changement mineur.
+* Périodes concernées : toutes
+* Zones impactées :
+- `parameters/taxation_capital/epargne/livret_epargne_populaire/coefficient_multiplicateur.yaml`
+- `parameters/taxation_capital/impot_fortune_immobiliere_ifi_partir_2018/reduc_impot/plafond_somme_trois_reductions_pme_fcip_fip_pme_dons.yaml`
+
+* Détails :
+  - Mise à jour de `last_value_still_valid_on`.
+
+### 175.0.10 [#2686](https://github.com/openfisca/openfisca-france/pull/2686)
+
+* Changement mineur.
+* Périodes concernées : 2026
+* Zones impactées :
+- `parameters/marche_travail/salaire_minimum/smic/*`
+
+* Détails :
+  - Mise à jour de `last_value_still_valid_on`
+
+### 175.0.9 [#2685](https://github.com/openfisca/openfisca-france/pull/2685)
+
+* Changement mineur.
+* Périodes concernées : toutes
+* Zones impactées :
+- `openfisca_france/parameters/impot_revenu/calcul_impot_revenu/plaf_qf/quotient_familial/couple_ou_pers_a_charge/*`
+
+* Détails :
+  - Mise à jour de `last_value_still_valid_on` et des références.
+
+### 175.0.8 [#2672](https://github.com/openfisca/openfisca-france/pull/2672)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées :
+  - `openfisca_france/parameters/taxation_capital/prelevements_sociaux/csg/taux_global`
+* Détails :
+  - Augmentation de la CSG sur une partie des revenus du capital.
+
+### 175.0.7 [#2687](https://github.com/openfisca/openfisca-france/pull/2687)
+
+* Correction d'un crash.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées :
+  - `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minimum_vieillesse/aspa/plafond_ressources/personnes_seules.yaml`.
+  - `openfisca_france/parameters/prestations_sociales/prestations_familiales/prestations_generales/cf/cf_plaf/majoration/biactifs_isoles.yaml`
+* Détails :
+  - Corrige la date d'entrée en vigueur de deux paramètres.
+
+
+### 175.0.6 [#2666](https://github.com/openfisca/openfisca-france/pull/2666)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes
+* Zones impactées :
+  - `openfisca_france/parameters/prelevements_sociaux`
+  - `openfisca_france/parameters/taxation_capital`
+  - `openfisca_france/parameters/taxation_indirecte`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/contributions_sociales/activite.py`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/contributions_sociales/base.py`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital.py`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/contributions_sociales/remplacement.py`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/travail_fonction_publique.py`
+
+* Détails :
+  - Diverses mises à jour
+
+### 175.0.5 [#2668](https://github.com/openfisca/openfisca-france/pull/2668)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes
+* Zones impactées :
+  - `openfisca_france/parameters/impot_revenu/calcul_reductions_impots`
+  - `openfisca_france/parameters/impot_revenu/contributions_exeptionnelles`
+  - `openfisca_france/parameters/impot_revenu/credits_impots`
+* Détails :
+  - Réorganisation et mise à jour des réductions d'impôts
+
+### 175.0.3 [#2681](https://github.com/openfisca/openfisca-france/pull/2681)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées :
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/reduction_loyer_solidarite/montant`
+  - `openfisca_france/parameters/prestations_sociales/aides_logement/reduction_loyer_solidarite/plafond_ressources`
+* Détails :
+  - Mise à jour des paramètres de la Réduction du Loyer de Solidarité (RLS) pour janvier 2026
+
+### 175.0.2 [#2679](https://github.com/openfisca/openfisca-france/pull/2679)
+
+* Changement mineur.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées : `openfisca_france/parameters/prestations_sociales/aides_logement/allocations_logement`.
+* Détails :
+  - Met à jour les last_value_still_valid_on pour des paramètres des aides au logement qui ne sont pas revalorisés en 2026
+
+### 175.0.1 [#2678](https://github.com/openfisca/openfisca-france/pull/2678)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026.
+* Zones impactées : `openfisca_france/parameters/prelevements_sociaux/contributions_sociales/csg/remplacement/seuils`.
+* Détails :
+  - Mise à jours des paramètres de la csg sur les revenus de remplacement pour l'année 2026
+
+# 175.0.0 [#2578](https://github.com/openfisca/openfisca-france/pull/2578)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026.
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/allegements.py`
+  - `openfisca_france/model/prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/exonerations.py`
+  - `openfisca_france/parameters/prelevements_sociaux/cotisations_securite_sociale_regime_general/cnav/employeur/vieillesse_deplafonnee.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/alleg_gen/mmid/plafond_smic_2025_01_01.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/alleg_gen/mmid/taux.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_cotisation_allocations_familiales/plafond_smic_2025_01_01.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_cotisation_allocations_familiales/reduction.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/entreprises_de_50_salaries_et_plus.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/entreprises_de_moins_de_50_salaries.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/index.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/plafond.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/puissance.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/seuil_taille_entreprise.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/t_delta_grandes_entreprises.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/t_delta_petites_entreprises.yaml`
+  - `openfisca_france/parameters/prelevements_sociaux/reductions_cotisations_sociales/allegement_general/ensemble_des_entreprises/t_min.yaml`
+  - `tests/formulas/allegement_cotisation_allocations_familiales.yaml`
+  - `tests/formulas/allegement_cotisation_maladie.yaml`
+  - `tests/formulas/allegement_general.yaml`
+* Détails :
+  - Ajoute une variable : taux de l'allègement général
+  - Modifie la formule de l'allègement général avec la refonte en réduction générale dégressive unique
+  - Met à jour et crée les paramètres de la formule de la réduction générale dégressive unique
+  - Met fin aux bandeaux de réduction maladie et famille à partir de 2026
+  - Met à jour la valeur de la cotisation vieillesse part déplafonnée
+
+### 174.2.44 [#2680](https://github.com/openfisca/openfisca-france/pull/2680)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026.
+* Zones impactées : `openfisca_france/parameters/prestations_sociales/prestations_familiales`.
+* Détails :
+  - Met à jour les montants de paramètres des prestations familiales pour les montants revalorisés en janvier 2026
+
+### 174.2.43 [#2670](https://github.com/openfisca/openfisca-france/pull/2670)
+
+* Changement mineur.
+* Détails :
+  - Ajoute le support de OpenFisca 44 :
+    - Support de Python 3.13 et Numpy 2.3.
+    - Permet la parallèlisation des tests en local : `uv run make test openfisca_args="--in-parallel"`.
+    - Augmente la parallèlisation en CI avec `--num-workers 4`.
+
+### 174.2.42 [#2677](https://github.com/openfisca/openfisca-france/pull/2677)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées : `openfisca_france/parameters/prelevements_sociaux/pss`.
+* Détails :
+  - Mise à jour des paramètres du plafond de la sécurité sociale pour 2026
+
+### 174.2.41 [#2676](https://github.com/openfisca/openfisca-france/pull/2676)
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2026
+* Zones impactées : `openfisca_france/parameters/prestations_sociales/solidarite_insertion/minimum_vieillesse/aspa`.
+* Détails :
+  - Mise à jour des paramètres de l'aspa pour l'année 2026
+
 ### 174.2.40 [#2669](https://github.com/openfisca/openfisca-france/pull/2669)
 
 * Évolution du système socio-fiscal.
