@@ -473,7 +473,7 @@ class remuneration_esat_reference_annuelle(Variable):
             nb_mois_remuneres,
             out = zeros_like(remuneration_totale),
             where = nb_mois_remuneres > 0
-        )
+            )
 
         return remuneration_moyenne * 12
 
