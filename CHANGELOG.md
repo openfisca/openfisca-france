@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#PR](https://github.com/openfisca/openfisca-france/pull/PR)
+### 177.1.10 [#2868](https://github.com/openfisca/openfisca-france/pull/2868)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : toutes pour `nb_pac2` ; à partir du 01/01/2011 pour la majoration « plus de 65 ans ».
