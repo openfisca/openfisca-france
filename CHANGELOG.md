@@ -1,5 +1,20 @@
 # Changelog
 
+### 177.1.10 [#2867](https://github.com/openfisca/openfisca-france/pull/2867)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `prestations/aides_logement.py`
+  - `tests/formulas/aides_logement.yaml`
+  - `tests/formulas/aides_logement_2018.yaml`
+  - `tests/leximpact/2024/csg_salaire_01_salarie_prive_1_SMIC_d3.yml`
+  - `tests/leximpact/2024/ZZ_salarie_prive_cdd_1SMIC_effectifemployeur_3500.yml`
+* Détails :
+  - Applique le seuil de versement des aides au logement (10 € pour les AL, 0 € pour l'APL) au montant obtenu après dégressivité et minoration forfaitaire de 5 €, et non plus avant (CCH, art. D. 823-16 pour le locatif ; D. 832-10, D. 832-24, D. 842-6 et D. 842-15 pour l'accession et les logements-foyers ; arrêté du 27 septembre 2019, art. 12). Des montants de 5 à 9 € étaient versés là où le texte prévoit 0 €.
+  - Le seuil est désormais appliqué dans `aide_logement_montant_brut` ; `aide_logement_montant_brut_avant_degressivite` ne l'applique plus.
+  - Met à jour les cas leximpact `csg_salaire_01_salarie_prive_1_SMIC_d3` et `ZZ_salarie_prive_cdd_1SMIC_effectifemployeur_3500` : l'ALS d'octobre à décembre 2024 (10,40 € avant minoration, 5,40 € après) passe sous le seuil et n'est plus versée ; la PPA de novembre et décembre 2024, qui intègre le forfait logement, augmente en conséquence.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.

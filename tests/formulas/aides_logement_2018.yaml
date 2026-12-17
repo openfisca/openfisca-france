@@ -9,16 +9,31 @@
   output:
     aide_logement_montant_brut_avant_degressivite: 300
 
-- name: Conservation du montant minimal de versement pour les AL
+- name: Conservation du montant minimal de versement pour les AL, apprécié après la minoration forfaitaire de 5 €
   period: 2018-04
-  relative_error_margin: 0.001
+  absolute_error_margin: 0.001
   input:
     statut_occupation_logement: locataire_vide
     aide_logement_loyer_retenu: 100
     aide_logement_charges: 0
-    aide_logement_participation_personnelle: 95
+    aide_logement_participation_personnelle: 87
   output:
-    aide_logement_montant_brut_avant_degressivite: 0
+    aide_logement_montant_brut_avant_degressivite: 13
+    # 13 - 5 = 8 € < seuil de 10 € : pas de versement
+    aide_logement_montant_brut: 0
+
+- name: Montant minimal de versement des AL atteint après la minoration forfaitaire de 5 €
+  period: 2018-04
+  absolute_error_margin: 0.001
+  input:
+    statut_occupation_logement: locataire_vide
+    aide_logement_loyer_retenu: 100
+    aide_logement_charges: 0
+    aide_logement_participation_personnelle: 85
+  output:
+    aide_logement_montant_brut_avant_degressivite: 15
+    # 15 - 5 = 10 € : seuil atteint
+    aide_logement_montant_brut: 10
 
 - name: Pris en compte de la suppression du montant minimal de versement des APL
   period: 2018-04

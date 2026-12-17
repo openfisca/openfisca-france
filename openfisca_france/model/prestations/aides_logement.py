@@ -144,7 +144,7 @@ class aide_logement_montant_brut_crds(Variable):
 class aide_logement_montant_brut(Variable):
     value_type = float
     entity = Famille
-    label = 'Montant des aides au logement après degressivité et abattement forfaitaire, avant CRDS'
+    label = 'Montant des aides au logement après degressivité, abattement forfaitaire et seuil de versement, avant CRDS'
     reference = 'https://www.legifrance.gouv.fr/eli/decret/2017/9/28/TERL1721632D/jo/texte'
     definition_period = MONTH
     set_input = set_input_divide_by_period
@@ -177,11 +177,24 @@ class aide_logement_montant_brut(Variable):
         montant_avant_degressivite_et_coeff = montant_avant_degressivite * coeff
 
         minoration_forfaitaire = parameters(period).prestations_sociales.aides_logement.allocations_logement.locatif.minoration_forfaitaire
+        montant_apres_minoration = max_(0, montant_avant_degressivite_et_coeff - minoration_forfaitaire)
 
-        return max_(0, montant_avant_degressivite_et_coeff - minoration_forfaitaire)
+        # Le seuil de versement s'applique au résultat obtenu après dégressivité
+        # et minoration forfaitaire, avant CRDS (CCH, art. D. 823-16 pour le locatif,
+        # D. 832-10, D. 832-24, D. 842-6 et D. 842-15 pour l'accession et les foyers ;
+        # arrêté du 27 septembre 2019, art. 12).
+        return montant_apres_minoration * (montant_apres_minoration >= seuil_versement_aides_logement(famille, period, parameters))
 
-    def formula(famille, period):
-        return famille('aide_logement_montant_brut_avant_degressivite', period)
+    def formula(famille, period, parameters):
+        montant = famille('aide_logement_montant_brut_avant_degressivite', period)
+        return montant * (montant >= seuil_versement_aides_logement(famille, period, parameters))
+
+
+def seuil_versement_aides_logement(famille, period, parameters):
+    al = parameters(period).prestations_sociales.aides_logement.allocations_logement
+    logement_conventionne = famille.demandeur.menage('logement_conventionne', period)
+    type_aide = where(logement_conventionne, 'apl', 'non_apl', )
+    return al.locatif.seuils_minimum_versement[type_aide]
 
 
 class aide_logement_montant_selectionne_avant_seuil(Variable):
@@ -221,17 +234,8 @@ class aide_logement_montant_brut_avant_degressivite(Variable):
     definition_period = MONTH
     set_input = set_input_divide_by_period
 
-    def formula(famille, period, parameters):
-        al = parameters(period).prestations_sociales.aides_logement.allocations_logement
-
-        montant = famille('aide_logement_montant_selectionne_avant_seuil', period)
-
-        logement_conventionne = famille.demandeur.menage('logement_conventionne', period)
-        type_aide = where(logement_conventionne, 'apl', 'non_apl', )
-        seuil_versement = al.locatif.seuils_minimum_versement[type_aide]
-        minimum_atteint = montant >= seuil_versement
-
-        return minimum_atteint * montant
+    def formula(famille, period):
+        return famille('aide_logement_montant_selectionne_avant_seuil', period)
 
 
 class TypeEtatLogementFoyer(Enum):
