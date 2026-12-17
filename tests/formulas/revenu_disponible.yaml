@@ -330,13 +330,13 @@
       2017: 5000
   output:
     apl:
-      2017-12: 99
+      2017-12: 99.5
     revenu_disponible:
-      2017: 5099
+      2017: 5099.50
     prestations_sociales:
-      2017: 5099
+      2017: 5099.50
     aides_logement:
-      2017: 99
+      2017: 99.5
 
 - name: Revenu disponible avec APL après RLS
   absolute_error_margin: 0.1

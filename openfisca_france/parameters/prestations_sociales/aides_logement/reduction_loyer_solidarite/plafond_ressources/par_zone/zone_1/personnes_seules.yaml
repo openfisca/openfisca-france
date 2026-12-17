@@ -10,9 +10,11 @@ values:
     value: 968
   2026-01-01:
     value: 970
+  2027-01-01:
+    value: 1000
 metadata:
   short_label: Bénéficiaire isolé
-  last_value_still_valid_on: "2026-01-08"
+  last_value_still_valid_on: "2026-12-15"
   ipp_csv_id: plafond_ressources_rls_z1_personne_isolee
   unit: currency
   reference:

@@ -10,9 +10,11 @@ values:
     value: 1166
   2026-01-01:
     value: 1168
+  2027-01-01:
+    value: 1204
 metadata:
   short_label: Couple
-  last_value_still_valid_on: "2026-01-08"
+  last_value_still_valid_on: "2026-12-15"
   ipp_csv_id: plafond_ressources_rls_z1_couple
   unit: currency
   reference:

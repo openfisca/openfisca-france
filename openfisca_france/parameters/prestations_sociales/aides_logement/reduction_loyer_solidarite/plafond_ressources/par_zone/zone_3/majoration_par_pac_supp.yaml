@@ -10,9 +10,11 @@ values:
     value: 261
   2026-01-01:
     value: 262
+  2027-01-01:
+    value: 270
 metadata:
   short_label: Majoration par personne à charge supplémentaire
-  last_value_still_valid_on: "2026-01-08"
+  last_value_still_valid_on: "2026-12-15"
   ipp_csv_id: plafond_ressources_rls_z3_pac_supplementaire
   unit: currency
   reference:
