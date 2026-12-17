@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#PR](https://github.com/openfisca/openfisca-france/pull/PR)
+### 177.1.10 [#2867](https://github.com/openfisca/openfisca-france/pull/2867)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : toutes.
