@@ -1,5 +1,16 @@
 # Changelog
 
+### 177.1.10 [#2870](https://github.com/openfisca/openfisca-france/pull/2870)
+
+* Correction d'une erreur de calcul.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `prestations/aides_logement.py`
+  - `tests/formulas/aide_logement_biactivite.yaml`
+  - `tests/leximpact/2024/` (13 cas types de couples biactifs : `aide_logement_base_ressources` diminuée de 100 €)
+* Détails :
+  - `aide_logement_biactivite` compare à 12 fois la BMAF les revenus professionnels de chaque conjoint sur la période de référence, et non le salaire d'un seul mois (CCH R. 822-7 et R. 822-3) : année glissante du 13e au 2e mois précédent pour les salaires et N-2 pour les revenus déclarés à partir de 2021, comme `aide_logement_base_ressources_individu` ; année N-2 complète avant 2021.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.
