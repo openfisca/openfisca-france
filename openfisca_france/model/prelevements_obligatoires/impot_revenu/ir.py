@@ -3646,6 +3646,23 @@ class abat_spe(Variable):
         # Âge conjoint·e
         age_conjoint = foyer_fiscal.conjoint('age', period.first_month)
 
+        # La condition d'âge s'apprécie au 31 décembre de l'année des revenus
+        # (CGI, art. 157 bis ; BOI-IR-BASE-40) : elle est remplie par les
+        # personnes nées au plus tard l'année N - 65. Lorsque date_naissance
+        # n'est pas renseignée, on garde l'âge au 1er janvier. Comme dans la
+        # formule de age, on teste get_known_periods() avant de lire
+        # date_naissance : la calculer sans saisie mettrait sa valeur par
+        # défaut en cache et fausserait ensuite le calcul de age.
+        if foyer_fiscal.members.get_holder('date_naissance').get_known_periods():
+            def age_au_31_decembre(date_naissance):
+                return period.start.year - (date_naissance.astype('datetime64[Y]').astype(int) + 1970)
+
+            age_declarant_fin_annee = age_au_31_decembre(foyer_fiscal.declarant_principal('date_naissance', period))
+            age_conjoint_fin_annee = age_au_31_decembre(foyer_fiscal.conjoint('date_naissance', period))
+        else:
+            age_declarant_fin_annee = age_declarant
+            age_conjoint_fin_annee = age_conjoint
+
         # Conjoint·e titulaire d'une pension ou d'une carte d'invalidité (vivant ou
         # décédé l'année de perception des revenus)
         conjoint_invalide = foyer_fiscal('caseF', period)
@@ -3673,9 +3690,11 @@ class abat_spe(Variable):
         # nécessaire car la somme de deux booléens numpy reste booléenne
         # (True + True = True), ce qui comptait un couple éligible comme
         # un seul contribuable et empêchait le doublement.
+        # Les tests sur age_declarant > 0 et age_conjoint > 0 écartent les rôles
+        # absents du foyer (âge par défaut négatif).
         foyers_eligibles = (
-            (((age_declarant >= 65) | declarant_invalide) & (age_declarant > 0)).astype(int)
-            + (((age_conjoint >= 65) | conjoint_invalide) & (age_conjoint > 0)).astype(int)
+            (((age_declarant_fin_annee >= 65) | declarant_invalide) & (age_declarant > 0)).astype(int)
+            + (((age_conjoint_fin_annee >= 65) | conjoint_invalide) & (age_conjoint > 0)).astype(int)
             )
 
         # Vecteur de montants d'abattement pour personnes âges ou invalides
