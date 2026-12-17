@@ -1893,6 +1893,10 @@ class aides_logement_primo_accedant_k(Variable):
 
         return min_(plafond_k, plafond_k - (R / (cm * N)))
 
+    def formula_2019_09_01(famille, period, parameters):
+        # CCH D. 832-11 : K arrondi à deux décimales par défaut
+        return arrondi_coefficient_k(aides_logement_primo_accedant_k.formula(famille, period, parameters))
+
 
 class aides_logement_foyer_k_al(Variable):
     value_type = float
@@ -1913,6 +1917,11 @@ class aides_logement_foyer_k_al(Variable):
         N = famille('aides_logement_nb_part', period)
 
         return plafond_k - (R / (cm2 * N))
+
+    def formula_2019_09_01(famille, period, parameters):
+        # CCH D. 832-25 : K arrondi à deux décimales par défaut, plafonné
+        plafond_k = parameters(period).prestations_sociales.aides_logement.allocations_logement.foyer.k_coef_prise_en_charge.plafonds.plafond_apl2_et_al
+        return arrondi_coefficient_k(min_(plafond_k, aides_logement_foyer_k_al.formula(famille, period, parameters)))
 
 
 class aides_logement_foyer_k_apl(Variable):
@@ -1935,6 +1944,20 @@ class aides_logement_foyer_k_apl(Variable):
         N = famille('aides_logement_nb_part', period)
 
         return plafond_k - (((R_majuscule - (r_minuscule * N))) / (cm1 * N))
+
+    def formula_2019_09_01(famille, period, parameters):
+        # CCH D. 832-25 : K arrondi à deux décimales par défaut, plafonné
+        plafond_k = parameters(period).prestations_sociales.aides_logement.allocations_logement.foyer.k_coef_prise_en_charge.plafonds.plafond_apl1
+        return arrondi_coefficient_k(min_(plafond_k, aides_logement_foyer_k_apl.formula(famille, period, parameters)))
+
+
+def arrondi_coefficient_k(k):
+    '''
+    « K est le coefficient de prise en charge, arrondi à deux décimales par défaut »
+    (CCH D. 832-11 et D. 832-25). L'arrondi préalable à 1e-6 absorbe l'erreur de calcul
+    en virgule flottante (0,95 - 0,25 = 0,6999999999999999).
+    '''
+    return floor(round_(k * 100, 6)) / 100
 
 
 class aides_logement_nb_part(Variable):

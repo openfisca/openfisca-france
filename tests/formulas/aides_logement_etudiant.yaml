@@ -65,7 +65,9 @@
       declarants: parent1
   output:
     aide_logement_base_ressources: 4900
-    aide_logement: 114.34 # au lieu 53
+    # K = 0,709376 arrondi à deux décimales par défaut (CCH D. 832-25)
+    aides_logement_k: 0.70
+    aide_logement: 113 # au lieu 53 ; 114,34 avant l'arrondi de K
 
 - name: "Cas 3, Etudiant plus de 28 ans, non boursier"
   period: 2021-02
