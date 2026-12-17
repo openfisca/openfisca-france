@@ -1,5 +1,20 @@
 # Changelog
 
+### 177.1.10 [#PR](https://github.com/openfisca/openfisca-france/pull/PR)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2021.
+* Zones impactées :
+  - `parameters/taxation_societes/impot_societe/plafond_ca_taux_reduit.yaml`
+  - `parameters/prelevements_sociaux/contributions_assises_specifiquement_accessoires_salaire/cont_sur_options/employeur/taux_attributions_gratuites_options.yaml`
+  - `parameters/prelevements_sociaux/professions_liberales/ret_pl/assurance_vieillesse/sous_1_pss.yaml`
+  - `tests/formulas/travail_non_salarie/artisan_commercant_profession_liberale.yaml`
+* Détails :
+  - Plafond de chiffre d'affaires pour le taux réduit d'IS porté à 10 000 000 € pour les exercices ouverts à compter du 1er janvier 2021 (LF 2021, art. 18)
+  - Taux de la contribution patronale sur les actions attribuées gratuitement porté à 30 % à compter du 1er mars 2025 (LFSS 2025, art. 19)
+  - Taux de la cotisation vieillesse de base des professions libérales sous 1 PSS porté à 8,73 % à compter du 1er janvier 2025 (décret 2024-688, art. 6)
+  - Ajoute un test 2025 pour `vieillesse_profession_liberale`
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.
