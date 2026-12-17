@@ -586,7 +586,7 @@
     aide_logement_participation_personnelle: 39.56 + (0.0283 + 0.00107) * 4665
     aide_logement_montant_brut: 200 + 60.59 - 176.57105 - 5 # 79.01895, sans arrondi intermédiaire (D823-16)
     aide_logement_montant_brut_crds: 200 + 60.59 - 176.57105 - 5 - 35.99 * 0.98 # 43.74875
-    aide_logement_montant: round(43.74875 - floor(43.74875 * 0.005 * 100) / 100, 2) # 43 euros nets
+    aide_logement_montant: round(43.74875 - (floor(43.74875 * 0.005 * 100) / 100), 2) # 43 euros nets
 
 - name: Personne isolée, avant degressivité
   period: 2016-06
