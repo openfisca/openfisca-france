@@ -1,0 +1,89 @@
+# Crédit d'impôt pour l'emploi d'un salarié à domicile (case 7DB) : plafond de
+# 12 000 €, majoré de 1 500 € par enfant à charge (750 € en résidence alternée)
+# et par membre du foyer fiscal âgé de plus de 65 ans, dans la limite de 15 000 €
+# (CGI, art. 199 sexdecies, 3 ; BOI-IR-RICI-150-20, § 140). Crédit de 50 %.
+
+- name: "ci_saldom - Personne seule de moins de 65 ans : plafond de 12 000 €"
+  period: 2025
+  input:
+    foyer_fiscal:
+      declarants: [d]
+      f7db: 15000
+    individus:
+      d:
+        date_naissance: '1980-06-15'
+        salaire_imposable: 60000
+  output:
+    nb_membres_foyer_65_ans_ou_plus: 0
+    ci_saldom: 6000
+
+- name: "ci_saldom - Personne seule née en 1950 : plafond majoré de 1 500 € (13 500 €)"
+  period: 2025
+  input:
+    foyer_fiscal:
+      declarants: [d]
+      f7db: 15000
+    individus:
+      d:
+        date_naissance: '1950-06-15'
+        salaire_imposable: 60000
+  output:
+    nb_membres_foyer_65_ans_ou_plus: 1
+    ci_saldom: 6750
+
+- name: "ci_saldom - Personne seule née le 31/12/1960 : 65 ans au 31 décembre 2025, plafond majoré"
+  period: 2025
+  input:
+    foyer_fiscal:
+      declarants: [d]
+      f7db: 15000
+    individus:
+      d:
+        date_naissance: '1960-12-31'
+        salaire_imposable: 60000
+  output:
+    nb_membres_foyer_65_ans_ou_plus: 1
+    ci_saldom: 6750
+
+- name: "ci_saldom - Couple dont les deux membres ont plus de 65 ans : plafond de 15 000 €"
+  period: 2025
+  input:
+    foyer_fiscal:
+      declarants: [d, c]
+      f7db: 15000
+    individus:
+      d:
+        date_naissance: '1950-06-15'
+        retraite_imposable: 40000
+        statut_marital: marie
+      c:
+        date_naissance: '1952-03-01'
+        retraite_imposable: 20000
+        statut_marital: marie
+  output:
+    nb_membres_foyer_65_ans_ou_plus: 2
+    ci_saldom: 7500
+
+- name: "ci_saldom - Couple avec un enfant en résidence alternée : plafond majoré de 750 € (12 750 €)"
+  period: 2024
+  input:
+    foyer_fiscal:
+      declarants: [d, c]
+      personnes_a_charge: [e]
+      f7db: 15000
+    individus:
+      d:
+        date_naissance: '1985-01-01'
+        salaire_imposable: 40000
+        statut_marital: marie
+      c:
+        date_naissance: '1986-01-01'
+        salaire_imposable: 30000
+        statut_marital: marie
+      e:
+        date_naissance: '2015-05-01'
+        garde_alternee:
+          2024-01: true
+  output:
+    nb_pac2: 0.5
+    ci_saldom: 6375
