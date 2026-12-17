@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#PR](https://github.com/openfisca/openfisca-france/pull/PR)
+### 177.1.10 [#2872](https://github.com/openfisca/openfisca-france/pull/2872)
 
 * Correction d'une erreur de calcul.
 * Périodes concernées : à partir du 01/01/2020.
