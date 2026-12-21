@@ -1,0 +1,83 @@
+- name: Plafond du quotient familial par demi-part
+  period: 2026
+  input:
+    ir_ss_qf: 20000
+    ir_brut: 10000
+    nb_adult: 1
+    nbptr: 1.5
+  output:
+    ir_plaf_qf: 18153
+
+- name: Plafond du quotient familial pour le premier enfant d'un parent isole
+  period: 2026
+  input:
+    ir_ss_qf: 20000
+    ir_brut: 10000
+    nb_adult: 1
+    nbptr: 2
+    celibataire_ou_divorce: true
+    caseT: true
+  output:
+    ir_plaf_qf: 15644
+
+- name: Plafond de la demi-part pour enfant eleve seul
+  period: 2026
+  input:
+    ir_ss_qf: 20000
+    ir_brut: 10000
+    nb_adult: 1
+    nbptr: 1.5
+    nb_pac: 0
+    celibataire_ou_divorce: true
+    caseL: true
+  output:
+    ir_plaf_qf: 18897
+
+- name: Reduction complementaire du quotient familial pour invalidite
+  period: 2026
+  input:
+    ir_ss_qf: 20000
+    ir_brut: 10000
+    nb_adult: 1
+    nbptr: 1.5
+    caseP: true
+  output:
+    ir_plaf_qf: 16312
+
+- name: Reduction complementaire du quotient familial pour veuvage avec enfant
+  period: 2026
+  input:
+    ir_ss_qf: 20000
+    ir_brut: 10000
+    nb_adult: 1
+    nbptr: 2.5
+    nb_pac: 1
+    veuf: true
+  output:
+    ir_plaf_qf: 12404
+
+- name: Decote d'une personne seule
+  period: 2026
+  input:
+    nb_adult: 1
+    ir_plaf_qf: 800
+  output:
+    decote: 553
+
+- name: Decote d'un couple impose conjointement
+  period: 2026
+  input:
+    nb_adult: 2
+    ir_plaf_qf: 800
+  output:
+    decote: 1151
+
+- name: Abattement pour rattachement et plafond des pensions alimentaires
+  period: 2026
+  input:
+    rng: 30000
+    nbN: 1
+    f6el: 10000
+  output:
+    abat_spe: 7006
+    pensions_alimentaires_deduites: 7006

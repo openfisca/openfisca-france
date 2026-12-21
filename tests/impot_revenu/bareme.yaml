@@ -1,0 +1,17 @@
+- name: Bareme progressif de l'impot sur les revenus de 2025 et 2026
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    rni:
+      2025: 200000
+      2026: 200000
+    nbptr:
+      2025: 1
+      2026: 1
+    taux_effectif:
+      2025: 0
+      2026: 0
+  output:
+    ir_brut:
+      2025: 66523.84
+      2026: 66007.31
