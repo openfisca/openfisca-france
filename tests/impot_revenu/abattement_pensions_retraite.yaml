@@ -1,0 +1,79 @@
+- name: Le plafond de 1 000 euros est commun aux deux retraites du foyer
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    foyer_fiscal:
+      declarants: [ind0, ind1]
+    individus:
+      ind0:
+        retraite_imposable: 8000
+      ind1:
+        retraite_imposable: 8000
+  output:
+    indu_plaf_abat_pen: 600
+    revenu_categoriel_tspr: 15000
+
+- name: Le sous-plafond ne s'applique pas aux pensions d'invalidite
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    retraite_imposable: 30000
+    pensions_invalidite: 20000
+  output:
+    indu_plaf_abat_pen: 2000
+    revenu_categoriel_tspr: 47000
+
+- name: Le plafond global demeure applicable aux pensions mixtes
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    retraite_imposable: 60000
+    pensions_invalidite: 60000
+  output:
+    indu_plaf_abat_pen: 7561
+    revenu_categoriel_tspr: 115561
+
+- name: Le sous-plafond ne modifie pas le calcul des revenus de 2025
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    retraite_imposable: 60000
+  output:
+    indu_plaf_abat_pen: 1561
+    revenu_categoriel_tspr: 55561
+
+- name: Maintien du plafond global en 2026 si retraite en 2025 et impot inferieur a 61 euros
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    retraite_imposable:
+      2025: 12000
+      2026: 60000
+      2027: 60000
+    iai:
+      2025: 60
+      2026: 0
+  output:
+    indu_plaf_abat_pen:
+      2026: 1561
+      2027: 5000
+    revenu_categoriel_tspr:
+      2026: 55561
+      2027: 59000
+
+- name: Le seuil de 61 euros est strict et s'apprecie avant credits d'impot
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    retraite_imposable:
+      2025: 12000
+      2026: 60000
+    iai:
+      2025: 60
+    prelevement_forfaitaire_unique_ir:
+      2025: 1
+    credits_impot:
+      2025: 100
+  output:
+    indu_plaf_abat_pen: 5000
+    revenu_categoriel_tspr: 59000

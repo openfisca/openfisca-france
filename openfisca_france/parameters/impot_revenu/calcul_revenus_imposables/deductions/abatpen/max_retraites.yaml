@@ -1,0 +1,13 @@
+description: Sous-plafond de l'abattement sur les pensions de retraite pour le foyer fiscal
+values:
+  2026-01-01:
+    value: 1000
+metadata:
+  short_label: Maximum au titre des pensions de retraite
+  last_value_still_valid_on: "2026-12-21"
+  unit: currency_next_year
+  reference:
+    2026-01-01:
+    - title: Article 158, 5 a du code général des impôts
+    - title: Article 7 du PLF pour 2027, texte adopté provisoire (T.A. n° 413)
+      href: https://www.assemblee-nationale.fr/dyn/17/textes/l17t0413_texte-adopte-provisoire.pdf#page=13
