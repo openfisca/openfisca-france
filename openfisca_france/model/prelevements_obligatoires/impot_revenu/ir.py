@@ -494,6 +494,36 @@ class indu_plaf_abat_pen(Variable):
         abat = revenu_assimile_pension - revenu_assimile_pension_apres_abattements
         return abat - min_(abat, parameters_deductions.abatpen.max)
 
+    def formula_2026_01_01(foyer_fiscal, period, parameters):
+        rev_pen_i = foyer_fiscal.members('revenu_assimile_pension', period)
+        pen_net_i = foyer_fiscal.members('revenu_assimile_pension_apres_abattements', period)
+        retraites_i = foyer_fiscal.members('retraite_imposable', period, options = [ADD])
+        parameters_deductions = parameters(period).impot_revenu.calcul_revenus_imposables.deductions
+
+        abat_i = rev_pen_i - pen_net_i
+        abat = foyer_fiscal.sum(abat_i)
+        abat_retraites_i = min_(retraites_i, round_(max_(parameters_deductions.abatpen.taux * retraites_i, parameters_deductions.abatpen.min)))
+        abat_retraites = foyer_fiscal.sum(min_(max_(0, abat_retraites_i), max_(0, abat_i)))
+        excedent_retraites = max_(0, abat_retraites - parameters_deductions.abatpen.max_retraites)
+        abat_plafonne = min_(abat - excedent_retraites, parameters_deductions.abatpen.max)
+
+        if period.start.year == 2026 and (excedent_retraites > 0).any():
+            annee_precedente = period.last_year
+            pension_retraite_2025 = foyer_fiscal.any(foyer_fiscal.members('retraite_imposable', annee_precedente, options = [ADD]) > 0)
+            if (pension_retraite_2025 & (excedent_retraites > 0)).any():
+                # Même montant avant imputations que pour les seuils de mise en recouvrement.
+                impot_avant_imputations_2025 = (
+                    foyer_fiscal('iai', annee_precedente)
+                    + foyer_fiscal('contribution_exceptionnelle_hauts_revenus', annee_precedente)
+                    + foyer_fiscal('prelevement_forfaitaire_unique_ir', annee_precedente)
+                    - foyer_fiscal('prelevement_forfaitaire_liberatoire', annee_precedente)
+                    )
+                seuil = parameters(annee_precedente).impot_revenu.calcul_impot_revenu.recouvrement.min_avant_credits_impots
+                maintien_ancien_plafond = pension_retraite_2025 & (impot_avant_imputations_2025 < seuil)
+                abat_plafonne = where(maintien_ancien_plafond, min_(abat, parameters_deductions.abatpen.max), abat_plafonne)
+
+        return abat - abat_plafonne
+
 
 class abattement_salaires_pensions(Variable):
     value_type = float
