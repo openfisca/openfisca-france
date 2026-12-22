@@ -606,6 +606,8 @@ class reduction_enfants_scolarises(Variable):
     entity = FoyerFiscal
     label = 'reduction_enfants_scolarises'
     definition_period = YEAR
+    # Article 3, I, 2° du PLF 2027 : abrogation de l'article 199 quater F du CGI.
+    end = '2025-12-31'
 
     def formula(foyer_fiscal, period, parameters):
         '''
