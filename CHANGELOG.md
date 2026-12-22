@@ -1,5 +1,16 @@
 # Changelog
 
+### 177.1.10 [#2878](https://github.com/openfisca/openfisca-france/pull/2878)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées :
+  - `prelevements_obligatoires/impot_revenu/ir.py`
+  - `tests/formulas/abattement_spe_personnes_agees.yaml`
+* Détails :
+  - L'abattement spécial pour personnes âgées (`abat_spe`, CGI art. 157 bis) lisait l'âge des déclarants au 1er janvier de l'année des revenus. La condition d'âge s'apprécie au 31 décembre de cette année (BOI-IR-BASE-40, § 10) : une personne qui atteint 65 ans en cours d'année (sauf le 1er janvier) perdait l'abattement. L'âge est désormais lu au 1er décembre, et la date de naissance, si elle est renseignée, permet de compter aussi les personnes nées en décembre après le 1er.
+  - Ajoute des tests pour 2025 (nés le 15/06/1960 et le 31/12/1960 : abattement de 2 822 € ; né le 01/01/1961 : pas d'abattement), vérifiés contre le simulateur officiel 2026.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.
