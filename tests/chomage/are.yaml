@@ -1,3 +1,21 @@
+- name: "CSG et CRDS sur l’ARE journalière en 2027, avec ou sans dégressivité"
+  period: 2027-01
+  absolute_error_margin: 0.001
+  input:
+    are_allocation_journaliere_brute_tx_plein: 100
+    are_allocation_journaliere_brute_tx_deg: 100
+    rfr:
+      2025: 30000
+    nbptr:
+      2025: 1
+  output:
+    are_csg_deductible_tx_plein: -6.68
+    are_csg_non_deductible_tx_plein: -2.36
+    are_crds_tx_plein: -0.49
+    are_csg_deductible_tx_deg: -6.68
+    are_csg_non_deductible_tx_deg: -2.36
+    are_crds_tx_deg: -0.49
+
 - name: are_cdd_6_mois_eligible
   description: >
     Contrat CDD de 6 mois (juillet à décembre 2025), fin le 31/12/2025.

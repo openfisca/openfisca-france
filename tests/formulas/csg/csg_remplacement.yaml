@@ -81,6 +81,70 @@
   output:
     chomage_imposable: (20790 / 12) - (0.038 * (20790 / 12) * 0.9825) # rfr > 22878 & nbptr =2 : taux is taux_plein, chomage_imposable > seuil d'exo
 
+- name: "CSG et CRDS chômage au taux normal avant et après le 1er janvier 2027"
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    chomage_brut:
+      2026-12: 2500
+      2027-01: 2500
+    rfr:
+      2024: 30000
+      2025: 30000
+    nbptr:
+      2024: 1
+      2025: 1
+  output:
+    csg_deductible_chomage:
+      2026-12: -2500 * 0.9825 * 0.038
+      2027-01: -2500 * 0.9825 * 0.068
+    csg_imposable_chomage:
+      2026-12: -2500 * 0.9825 * 0.024
+      2027-01: -2500 * 0.9825 * 0.024
+    crds_chomage:
+      2026-12: -2500 * 0.9825 * 0.005
+      2027-01: -2500 * 0.9825 * 0.005
+
+- name: "CSG et CRDS chômage au taux réduit à partir du 1er janvier 2027"
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    chomage_brut: 2500
+    rfr:
+      2025: 15000
+    nbptr:
+      2025: 1
+  output:
+    csg_deductible_chomage: -2500 * 0.9825 * 0.038
+    csg_imposable_chomage: 0
+    crds_chomage: -2500 * 0.9825 * 0.005
+
+- name: "Exonération de CSG et de CRDS chômage liée au RFR en 2027"
+  period: 2027-01
+  input:
+    chomage_brut: 2500
+    rfr:
+      2025: 10000
+    nbptr:
+      2025: 1
+  output:
+    csg_deductible_chomage: 0
+    csg_imposable_chomage: 0
+    crds_chomage: 0
+
+- name: "Protection au SMIC contre la CSG et la CRDS chômage en 2027"
+  period: 2027-01
+  input:
+    chomage_brut: 1500
+    rfr:
+      2025: 30000
+    nbptr:
+      2025: 1
+  output:
+    csg_deductible_chomage: 0
+    csg_imposable_chomage: 0
+    crds_chomage: 0
+
 - name: "Retraite avec RFR sous seuil 1, personne seule"
   period: 2021-01
   input:
