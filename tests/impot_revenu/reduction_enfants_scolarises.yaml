@@ -1,0 +1,19 @@
+- name: Reduction pour frais de scolarite maintenue pour les revenus de 2025
+  period: 2025
+  input:
+    f7ea: 1
+    f7ec: 1
+    f7ef: 1
+  output:
+    reduction_enfants_scolarises: 397
+    reductions_deplafonnees: 397
+
+- name: Reduction pour frais de scolarite supprimee pour les revenus de 2026
+  period: 2026
+  input:
+    f7ea: 1
+    f7ec: 1
+    f7ef: 1
+  output:
+    reduction_enfants_scolarises: 0
+    reductions_deplafonnees: 0
