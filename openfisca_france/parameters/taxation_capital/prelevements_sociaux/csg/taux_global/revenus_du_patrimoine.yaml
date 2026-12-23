@@ -14,9 +14,11 @@ values:
     value: 0.099
   2018-01-01:
     value: null
+  2025-01-01:
+    value: 0.106
 metadata:
   short_label: Revenus du patrimoine
-  last_value_still_valid_on: "2025-03-31"
+  last_value_still_valid_on: "2026-12-22"
   label_en: CSG and CRDS on financial income
   ipp_csv_id: tx_csg_rk_patr
   unit: /1
@@ -51,14 +53,23 @@ metadata:
       href: https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000036377512/2018-01-01/
     - title: Loi 2018-1203 du 22/12/2018 - art. 26 (modifie l'art. L136-8 du CSS)
       href: https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000037847610
+    2025-01-01:
+    - title: Loi 2025-1403 du 30/12/2025, art. 12 (LFSS pour 2026)
+      href: https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452
+      note: "Le taux de 10,6 % s'applique à compter de l'imposition des revenus de l'année 2025 pour la contribution mentionnée à l'article L. 136-6"
+    - title: Article L136-8 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053278668/2025-12-31
   official_journal_date:
     1993-07-01: "1993-07-23"
     1996-01-01: 1996-12-29; 1996-12-31
     1997-01-01: 1996-12-27; 1997-12-31; 1997-12-23
     2004-01-01: 2004-08-17; 2004-12-31
     2018-01-01: "2017-12-31"
+    2025-01-01: "2025-12-31"
   notes:
     1996-01-01:
     - title: Crée art. 154 quinquies du CGI
     2018-01-01:
       title: Les revenus du patrimoine et de placement ne sont plus distingués
+    2025-01-01:
+      title: Pour les revenus de 2025, le taux diffère à nouveau entre revenus du patrimoine (10,6 %, hors revenus fonciers) et produits de placement (9,2 %)
