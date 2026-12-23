@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#XXXX](https://github.com/openfisca/openfisca-france/pull/XXXX)
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : du 01/01/2025 au 31/12/2025.
@@ -283,7 +283,7 @@
   - Actualisation des paramètres des aides personnelles au logement au 1er octobre 2026, conformément à l’arrêté du 28 septembre 2026, portant une revalorisation de +1,15 %.
   - Ajout des forfaits de charges des copropriétaires en secteur accession.
 
-## 176.1.0 [#2800](https://github.com/openfisca/openfisca-france/pull/XXXX)
+## 176.1.0 [#2800](https://github.com/openfisca/openfisca-france/pull/2881)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : à partir du 04/05/2026.
