@@ -1,5 +1,16 @@
 # Changelog
 
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
+
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
 * Évolution du système socio-fiscal.
@@ -272,7 +283,7 @@
   - Actualisation des paramètres des aides personnelles au logement au 1er octobre 2026, conformément à l’arrêté du 28 septembre 2026, portant une revalorisation de +1,15 %.
   - Ajout des forfaits de charges des copropriétaires en secteur accession.
 
-## 176.1.0 [#2800](https://github.com/openfisca/openfisca-france/pull/XXXX)
+## 176.1.0 [#2800](https://github.com/openfisca/openfisca-france/pull/2881)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : à partir du 04/05/2026.

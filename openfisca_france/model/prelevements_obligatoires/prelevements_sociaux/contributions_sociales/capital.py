@@ -435,6 +435,51 @@ class csg_revenus_capital(Variable):
             + csg_glo_assimile_salaire_ir_et_ps
             )
 
+    def formula_2025_01_01(foyer_fiscal, period, parameters):
+        '''
+        Le taux de 10,6 % s'applique dès l'imposition des revenus de 2025 aux revenus du patrimoine (art. L136-6 du CSS),
+        mais seulement à partir du 1er janvier 2026 aux produits de placement (art. L136-7 du CSS) :
+        cf. II de l'art. 12 de la loi 2025-1403 du 30 décembre 2025 (LFSS pour 2026).
+
+        Restent à l'ancien taux en 2025 :
+            - les revenus fonciers (IV de l'art. L136-8 du CSS)
+            - les plus-values immobilières (3VZ) et les gains de retrait d'un PEA (3VT), qui relèvent de l'art. L136-7
+            - les plus-values de fin 2012 dont le report a expiré (3WI et 3WJ) : l'art. 12 réserve le cas du II de l'art. 34
+              de la loi 2016-1918. Ce taux particulier n'est pas modélisé, le calcul antérieur est conservé
+            - les revenus de capitaux mobiliers, supposés soumis aux prélèvements sociaux à la source (art. L136-7).
+              Ceux qui ne l'ont pas été relèvent de l'art. L136-6, mais ne sont pas distingués ici
+
+        Les rentes viagères à titre onéreux sont toutes supposées relever de l'art. L136-6 : celles issues d'un plan
+        d'épargne retraite (4° du I de l'art. L136-7) ne sont pas distinguées
+        '''
+        assiette_csg_revenus_capital = foyer_fiscal('assiette_csg_revenus_capital', period)
+        csg = parameters(period).taxation_capital.prelevements_sociaux.csg
+
+        assiette_csg_plus_values = foyer_fiscal('assiette_csg_plus_values', period)
+        f3vz = foyer_fiscal('f3vz', period)
+        f3vt = foyer_fiscal('f3vt', period)
+        f3wi = foyer_fiscal('f3wi', period)
+        f3wj = foyer_fiscal('f3wj', period)
+        rente_viagere_titre_onereux_net = foyer_fiscal('rente_viagere_titre_onereux_net', period)
+        f3vj = foyer_fiscal.sum(foyer_fiscal.members('f3vj', period))
+
+        assiette_revenus_du_patrimoine = max_(
+            min_(
+                assiette_csg_plus_values - f3vz - f3vt - f3wi - f3wj + rente_viagere_titre_onereux_net + f3vj,
+                assiette_csg_revenus_capital
+                ),
+            0
+            )
+
+        csg_glo_assimile_salaire_ir_et_ps_i = foyer_fiscal.members('csg_glo_assimile_salaire_ir_et_ps', period)
+        csg_glo_assimile_salaire_ir_et_ps = foyer_fiscal.sum(csg_glo_assimile_salaire_ir_et_ps_i)
+
+        return (
+            - assiette_revenus_du_patrimoine * csg.taux_global.revenus_du_patrimoine
+            - (assiette_csg_revenus_capital - assiette_revenus_du_patrimoine) * csg.taux_global.produits_de_placement
+            + csg_glo_assimile_salaire_ir_et_ps
+            )
+
     def formula_2026_01_01(foyer_fiscal, period, parameters):
         '''
         En 2026, le taux général est augmenté et l'ancien taux est conservé dans certains cas
