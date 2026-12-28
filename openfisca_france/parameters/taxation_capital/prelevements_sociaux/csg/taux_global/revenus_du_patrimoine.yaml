@@ -16,6 +16,8 @@ values:
     value: null
   2025-01-01:
     value: 0.106
+  2026-01-01:
+    value: null
 metadata:
   short_label: Revenus du patrimoine
   last_value_still_valid_on: "2026-12-22"
@@ -73,3 +75,5 @@ metadata:
       title: Les revenus du patrimoine et de placement ne sont plus distingués
     2025-01-01:
       title: Pour les revenus de 2025, le taux diffère à nouveau entre revenus du patrimoine (10,6 %, hors revenus fonciers) et produits de placement (9,2 %)
+    2026-01-01:
+      title: À partir de 2026, le modèle utilise les paramètres de taux général et de taux réduit.
