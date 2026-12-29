@@ -899,3 +899,72 @@
       - parent1
   output:
     aide_logement_base_ressources_patrimoine: 600
+
+- name: "Aides logements - seuil de versement de 10 € apprécié après la minoration forfaitaire (CCH, art. D. 823-16) : 14600 € de ressources"
+  description: Personne seule, locataire d'un logement vide chez un bailleur privé, zone 2, loyer de 450 €
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    famille:
+      parents: [parent1]
+      aide_logement_base_ressources: 14600
+    individus:
+      parent1:
+        date_naissance: '1985-01-01'
+    foyer_fiscal:
+      declarants: [parent1]
+    menage:
+      personne_de_reference: [parent1]
+      loyer: 450
+      zone_apl: zone_2
+      statut_occupation_logement: locataire_vide
+  output:
+    aide_logement_montant_selectionne_avant_seuil: 17.78
+    aide_logement_montant_brut: 12.78
+    aide_logement_montant: 12
+
+- name: "Aides logements - seuil de versement de 10 € apprécié après la minoration forfaitaire (CCH, art. D. 823-16) : 14700 € de ressources"
+  description: Personne seule, locataire d'un logement vide chez un bailleur privé, zone 2, loyer de 450 €
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    famille:
+      parents: [parent1]
+      aide_logement_base_ressources: 14700
+    individus:
+      parent1:
+        date_naissance: '1985-01-01'
+    foyer_fiscal:
+      declarants: [parent1]
+    menage:
+      personne_de_reference: [parent1]
+      loyer: 450
+      zone_apl: zone_2
+      statut_occupation_logement: locataire_vide
+  output:
+    aide_logement_montant_selectionne_avant_seuil: 14.64
+    aide_logement_montant_brut: 0
+    aide_logement_montant: 0
+
+- name: "Aides logements - seuil de versement de 10 € apprécié après la minoration forfaitaire (CCH, art. D. 823-16) : 14800 € de ressources"
+  description: Personne seule, locataire d'un logement vide chez un bailleur privé, zone 2, loyer de 450 €
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    famille:
+      parents: [parent1]
+      aide_logement_base_ressources: 14800
+    individus:
+      parent1:
+        date_naissance: '1985-01-01'
+    foyer_fiscal:
+      declarants: [parent1]
+    menage:
+      personne_de_reference: [parent1]
+      loyer: 450
+      zone_apl: zone_2
+      statut_occupation_logement: locataire_vide
+  output:
+    aide_logement_montant_selectionne_avant_seuil: 11.51
+    aide_logement_montant_brut: 0
+    aide_logement_montant: 0
