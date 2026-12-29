@@ -191,3 +191,59 @@
         2017: true
   output:
     contribution_exceptionnelle_hauts_revenus: 5_250
+
+# « n'a pas excédé » (art. 223 sexies, II, 1, 2e alinéa) : un RFR antérieur égal au seuil ouvre droit au lissage
+- name: CEHR - Célibataire avec lissage, RFR N-1 et N-2 égaux au seuil de 250 000 €
+  period: 2025
+  input:
+    individus:
+      individu1:
+        age: 50
+    foyer_fiscal:
+      declarants: [individu1]
+      rfr:
+        2025: 600_000
+        2024: 250_000
+        2023: 250_000
+      contribution_exceptionnelle_hauts_revenus_appliquer_lissage:
+        2025: true
+  output:
+    # 2 x 3 % x (425 000 - 250 000)
+    contribution_exceptionnelle_hauts_revenus: 10_500
+
+- name: CEHR - Couple avec lissage, RFR N-1 et N-2 égaux au seuil de 500 000 €
+  period: 2025
+  input:
+    individus:
+      individu1:
+        age: 50
+      individu2:
+        age: 55
+    foyer_fiscal:
+      declarants: [individu1, individu2]
+      rfr:
+        2025: 1_200_000
+        2024: 500_000
+        2023: 500_000
+      contribution_exceptionnelle_hauts_revenus_appliquer_lissage:
+        2025: true
+  output:
+    # 2 x 3 % x (850 000 - 500 000)
+    contribution_exceptionnelle_hauts_revenus: 21_000
+
+# CGI art. 1657, 1 : la fraction d'euro égale à 0,50 est comptée pour 1
+- name: CEHR - Célibataire, 3 % x 50 € = 1,50 € arrondi à 2 €
+  period: 2025
+  input:
+    individus:
+      individu1:
+        age: 50
+    foyer_fiscal:
+      declarants: [individu1]
+      rfr:
+        2025: 250_050
+        2024: 250_001
+        2023: 250_001
+  output:
+    contribution_exceptionnelle_hauts_revenus_sans_lissage: 2
+    contribution_exceptionnelle_hauts_revenus: 2

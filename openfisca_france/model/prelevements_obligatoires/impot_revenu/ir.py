@@ -2317,7 +2317,7 @@ class contribution_exceptionnelle_hauts_revenus(Variable):
 
         Par exception, un mécanisme de lissage est applicable lorsque les 3 conditions
         cumulatives suivantes sont réunies (art. 223 sexies, II du CGI) :
-        1. les RFR des deux années précédentes (N-1 et N-2) sont inférieurs au premier seuil
+        1. les RFR des deux années précédentes (N-1 et N-2) n'excèdent pas le premier seuil
            d'imposition à la CEHR ;
         2. le RFR de l'année N est supérieur à une fois et demie la moyenne des RFR N-1 et N-2 ;
         3. le foyer fiscal a été soumis à l'IR en France pour plus de la moitié de son RFR
@@ -2330,7 +2330,9 @@ class contribution_exceptionnelle_hauts_revenus(Variable):
           assiette_lissage = revenu_ordinaire + (RFR N − revenu_ordinaire) / 2
 
         Tous les montants sont arrondis à l'euro selon l'article 1657 du CGI (arrondi
-        à l'euro le plus proche, 0,5 arrondi à l'euro supérieur).
+        à l'euro le plus proche, 0,5 arrondi à l'euro supérieur). Le résultat du barème
+        est d'abord ramené au centime pour éliminer l'erreur de calcul en virgule flottante
+        (ex. 3 % × 50 = 1,4999999999982536 au lieu de 1,50).
 
         Note : les règles spécifiques de changement de composition du foyer fiscal
         entre les années N-2 et N ne sont pas prises en compte ici.
@@ -2354,7 +2356,8 @@ class contribution_exceptionnelle_hauts_revenus(Variable):
             bareme.maries_ou_pacses.thresholds[1],
             )
 
-        condition_1 = (rfr_n1 < seuil_lissage) & (rfr_n2 < seuil_lissage)
+        # « n'a pas excédé » (art. 223 sexies, II, 1, 2e alinéa) : l'égalité est incluse
+        condition_1 = (rfr_n1 <= seuil_lissage) & (rfr_n2 <= seuil_lissage)
         condition_2 = rfr >= 1.5 * ((rfr_n1 + rfr_n2) / 2)
         condition_3 = invert(foyer_fiscal('f8td', period))
 
@@ -2366,13 +2369,13 @@ class contribution_exceptionnelle_hauts_revenus(Variable):
 
         cehr_ordinaire = where(
             celibataire_ou_assimile,
-            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(revenu_ordinaire)),
-            arrondi_fiscal(bareme.maries_ou_pacses.calc(revenu_ordinaire)),
+            arrondi_fiscal(round_(bareme.celibataire_ou_assimile.calc(revenu_ordinaire), 2)),
+            arrondi_fiscal(round_(bareme.maries_ou_pacses.calc(revenu_ordinaire), 2)),
             )
         cehr_assiette_lissage = where(
             celibataire_ou_assimile,
-            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(assiette_lissage)),
-            arrondi_fiscal(bareme.maries_ou_pacses.calc(assiette_lissage)),
+            arrondi_fiscal(round_(bareme.celibataire_ou_assimile.calc(assiette_lissage), 2)),
+            arrondi_fiscal(round_(bareme.maries_ou_pacses.calc(assiette_lissage), 2)),
             )
         cotisation_lissage = cehr_ordinaire + (cehr_assiette_lissage - cehr_ordinaire) * 2
 
@@ -2392,8 +2395,8 @@ class contribution_exceptionnelle_hauts_revenus_sans_lissage(Variable):
 
         return where(
             celibataire_ou_assimile,
-            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(rfr)),
-            arrondi_fiscal(bareme.maries_ou_pacses.calc(rfr)),
+            arrondi_fiscal(round_(bareme.celibataire_ou_assimile.calc(rfr), 2)),
+            arrondi_fiscal(round_(bareme.maries_ou_pacses.calc(rfr), 2)),
             )
 
 
