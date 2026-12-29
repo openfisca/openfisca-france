@@ -164,3 +164,87 @@
     abat_spe: 0
     rni: 54000
     impot_revenu_restant_a_payer: -3455
+
+- name: "abat_spe - Célibataire née le 15/06/1960 : 65 ans atteints en cours d'année 2025, l'âge s'apprécie au 31 décembre (abattement de 2 822 €)"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    foyer_fiscal:
+      declarants: [1]
+    individus:
+      1:
+        date_naissance: '1960-06-15'
+        retraite_imposable: 12000
+        statut_marital: celibataire
+    familles:
+      famille_0:
+        parents: [1]
+    menages:
+      menage_0:
+        personne_de_reference: [1]
+  output:
+    abat_spe: 2822
+    rni: 7978
+
+- name: "abat_spe - Célibataire née le 31/12/1960 : 65 ans atteints le dernier jour de l'année 2025 (abattement de 2 822 €)"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    foyer_fiscal:
+      declarants: [1]
+    individus:
+      1:
+        date_naissance: '1960-12-31'
+        retraite_imposable: 12000
+        statut_marital: celibataire
+    familles:
+      famille_0:
+        parents: [1]
+    menages:
+      menage_0:
+        personne_de_reference: [1]
+  output:
+    abat_spe: 2822
+    rni: 7978
+
+- name: "abat_spe - Célibataire née le 01/01/1961 : 64 ans au 31 décembre 2025 (aucun abattement)"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    foyer_fiscal:
+      declarants: [1]
+    individus:
+      1:
+        date_naissance: '1961-01-01'
+        retraite_imposable: 12000
+        statut_marital: celibataire
+    familles:
+      famille_0:
+        parents: [1]
+    menages:
+      menage_0:
+        personne_de_reference: [1]
+  output:
+    abat_spe: 0
+    rni: 10800
+
+- name: "abat_spe - Célibataire de 65 ans renseignée par son âge seul (sans date de naissance) : l'âge déclaré est retenu (abattement de 2 822 €)"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    foyer_fiscal:
+      declarants: [1]
+    individus:
+      1:
+        age: 65
+        retraite_imposable: 12000
+        statut_marital: celibataire
+    familles:
+      famille_0:
+        parents: [1]
+    menages:
+      menage_0:
+        personne_de_reference: [1]
+  output:
+    abat_spe: 2822
+    rni: 7978
