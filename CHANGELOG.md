@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#2872](https://github.com/openfisca/openfisca-france/pull/2872)
+### 177.1.11 [#2872](https://github.com/openfisca/openfisca-france/pull/2872)
 
 * Correction d'une erreur de calcul.
 * Périodes concernées : à partir du 01/01/2020.
@@ -9,6 +9,17 @@
   - `tests/formulas/ip_net_arrondi_droits_simples.yaml`
 * Détails :
   - `ip_net` : les droits simples (`ir_plaf_qf`) sont arrondis à l'euro le plus proche, demi-euro compté pour un (CGI art. 1657, 1), avant imputation de la décote, comme le font déjà `decote` et `decote_gain_fiscal`. Auparavant l'arrondi était appliqué après soustraction de la décote, si bien qu'un barème de 1 446,50 € et une décote de 242 € donnaient 1 204 € au lieu de 1 205 €.
+
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
 
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
