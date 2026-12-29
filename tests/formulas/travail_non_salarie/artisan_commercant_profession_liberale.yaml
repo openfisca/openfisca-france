@@ -117,3 +117,14 @@
     csg_deductible_non_salarie: -.068 * (10000 + 823 + 264 + 0)
     crds_non_salarie: -.005 * (10000 + 823 + 264 + 0)
     revenus_nets_du_travail: 10000 - (.024 + .005) * (10000 + 823 + 264 + 0)
+
+- name: Profession libérale 2025
+  description: Taux vieillesse sous 1 PSS porté à 8,73 % à compter du 1er janvier 2025 (décret 2024-688)
+  absolute_error_margin: 1
+  period: 2025
+  input:
+    rpns_imposables: 60000
+    categorie_non_salarie: profession_liberale
+  output:
+    # 47 100 × 8,73 % + (60 000 − 47 100) × 1,87 %
+    vieillesse_profession_liberale: -(47100 * .0873 + 12900 * .0187)
