@@ -1733,9 +1733,12 @@ class ip_net(Variable):
         Impôt net avant réductions suite à l'abrogation de la "réfaction foyers modestes"
         '''
         ir_plaf_qf = foyer_fiscal('ir_plaf_qf', period)
+        # Droits simples arrondis à l'euro le plus proche, demi-euro compté pour un (CGI art. 1657, 1),
+        # avant imputation de la décote, comme dans decote et decote_gain_fiscal
+        ir_plaf_qf = floor(ir_plaf_qf + 0.5)
         decote_gain_fiscal = foyer_fiscal('decote_gain_fiscal', period)
 
-        return around(ir_plaf_qf - decote_gain_fiscal)
+        return ir_plaf_qf - decote_gain_fiscal
 
 
 class iaidrdi(Variable):
