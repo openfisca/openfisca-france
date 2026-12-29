@@ -927,6 +927,30 @@ class aide_logement_biactivite(Variable):
     label = "Indicatrice de biactivité dans le cadre du calcul des ressources de l'aide au logement."
     definition_period = MONTH
     set_input = set_input_dispatch_by_period
+    reference = 'https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000041419409'
+
+    def formula_2021_01_01(famille, period, parameters):
+        '''
+        CCH R. 822-7 : chacun des deux revenus professionnels pris en compte dans
+        les ressources doit être au moins égal à douze fois la BMAF. Ces revenus
+        sont ceux de la période de référence de R. 822-3 (année glissante du
+        treizième au deuxième mois précédent pour les salaires, N-2 pour les
+        revenus déclarés), comme dans aide_logement_base_ressources_individu.
+        '''
+        bmaf = parameters(period).prestations_sociales.prestations_familiales.bmaf.bmaf
+        base_annuelle_allocations_famililales = 12 * bmaf
+        annee_glissante = Period(('year', period.start, 1)).offset(-1).offset(-1, 'month')
+
+        condition_ressource_i = (
+            famille.members('salaire_imposable', annee_glissante, options = [ADD])
+            + famille.members('f1tt', period.n_2)
+            + famille.members('f3vj', period.n_2)
+            + famille.members('rpns_imposables', period.n_2)
+            >= base_annuelle_allocations_famililales
+            )
+        deux_parents = famille.nb_persons(role=Famille.PARENT) == 2
+
+        return deux_parents * famille.all(condition_ressource_i, role=Famille.PARENT)
 
     def formula(famille, period, parameters):
         '''
@@ -948,7 +972,7 @@ class aide_logement_biactivite(Variable):
         base_annuelle_allocations_famililales = 12 * bmaf
 
         condition_ressource_i = (
-            famille.members('salaire_imposable', period, options = [ADD])
+            famille.members('salaire_imposable', period.this_year, options = [ADD])
             + famille.members('f1tt', period.this_year)
             + famille.members('f3vj', period.this_year)
             + famille.members('rpns_imposables', period.this_year)

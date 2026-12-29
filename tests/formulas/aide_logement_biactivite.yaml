@@ -1,0 +1,72 @@
+# CCH R. 822-7 : abattement pour double activité lorsque chacun des deux revenus
+# professionnels de la période de référence (R. 822-3) est au moins égal à
+# douze fois la BMAF.
+
+- name: "Biactivité 2026 : 8 011 € par an chacun sur la période de référence"
+  period: 2026-10
+  input:
+    famille:
+      parents: [personne1, personne2]
+    menage:
+      personne_de_reference: personne1
+      conjoint: personne2
+    foyer_fiscal:
+      declarants: [personne1, personne2]
+    individus:
+      personne1:
+        date_naissance: 1996-06-15
+        salaire_imposable:
+          2025: 8011
+          2026: 8011
+      personne2:
+        date_naissance: 1996-06-15
+        salaire_imposable:
+          2025: 8011
+          2026: 8011
+  output:
+    aide_logement_biactivite: true
+    aide_logement_base_ressources: 14400
+
+- name: "Biactivité 2026 : un seul mois de salaire, hors période de référence"
+  period: 2026-10
+  input:
+    famille:
+      parents: [personne1, personne2]
+    menage:
+      personne_de_reference: personne1
+      conjoint: personne2
+    foyer_fiscal:
+      declarants: [personne1, personne2]
+    individus:
+      personne1:
+        date_naissance: 1996-06-15
+        salaire_imposable:
+          2026-10: 6000
+      personne2:
+        date_naissance: 1996-06-15
+        salaire_imposable:
+          2026-10: 6000
+  output:
+    aide_logement_biactivite: false
+
+- name: "Biactivité avant 2021 : revenus de l'année N-2 (24 000 € chacun)"
+  period: 2017-12
+  input:
+    famille:
+      parents: [personne1, personne2]
+    menage:
+      personne_de_reference: personne1
+      conjoint: personne2
+    foyer_fiscal:
+      declarants: [personne1, personne2]
+    individus:
+      personne1:
+        date_naissance: 1980-01-01
+        salaire_imposable:
+          2017: 24000
+      personne2:
+        date_naissance: 1980-01-01
+        salaire_imposable:
+          2017: 24000
+  output:
+    aide_logement_biactivite: true
