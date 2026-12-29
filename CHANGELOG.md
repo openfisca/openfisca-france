@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#2874](https://github.com/openfisca/openfisca-france/pull/2874)
+### 177.1.11 [#2874](https://github.com/openfisca/openfisca-france/pull/2874)
 
 * Correction d'une erreur de calcul.
 * Périodes concernées : à partir du 01/01/2004.
@@ -9,6 +9,17 @@
   - `tests/formulas/paje/paje_adoption_prime_unique.yaml`
 * Détails :
   - `paje_adoption` : la prime à l'adoption n'est attribuée qu'au premier mois de la fenêtre de versement (mois d'arrivée au foyer et deux mois suivants, CSS D. 531-2, II) où `adoption` est renseignée. Renseigner `adoption` sur l'année ne produit plus trois primes pour un même enfant (CSS L. 531-2 : une prime par enfant adopté).
+
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
 
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
