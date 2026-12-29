@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#2869](https://github.com/openfisca/openfisca-france/pull/2869)
+### 177.1.11 [#2869](https://github.com/openfisca/openfisca-france/pull/2869)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : revenus 2025.
@@ -12,6 +12,17 @@
 * Détails :
   - Le plafond de 2 000 € des dons aux organismes d'aide aux personnes en difficulté (CGI art. 200, 1 ter ; loi 2026-103 du 19/02/2026, art. 28) ne vaut que pour les versements effectués à compter du 14/10/2025. Pour les revenus 2025, les versements jusqu'au 13/10/2025 (cases 7UD et 7VA) restent retenus à 75 % dans la limite de 1 000 €, dans le plafond global de 2 000 €.
   - Ajoute la case 7UQ des revenus 2025 (`f7uq_2025`, dons versés du 14/10 au 31/12/2025) et le paramètre `plafond_versements_avant_14_10_2025`.
+
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
 
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
