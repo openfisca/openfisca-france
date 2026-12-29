@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#2868](https://github.com/openfisca/openfisca-france/pull/2868)
+### 177.1.11 [#2868](https://github.com/openfisca/openfisca-france/pull/2868)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : toutes pour `nb_pac2` ; à partir du 01/01/2011 pour la majoration « plus de 65 ans ».
@@ -11,6 +11,17 @@
 * Détails :
   - `nb_pac2` compte les enfants en résidence alternée pour une demi-personne à charge, comme l'indique son libellé : ils étaient retranchés (`- nbH / 2`) au lieu d'être ajoutés. Corrige les plafonds majorés par personne à charge (emploi à domicile, intérêts d'emprunt, transition énergétique, aide aux personnes, rente survie).
   - Ajoute `nb_membres_foyer_65_ans_ou_plus` et l'intègre aux majorations du plafond de l'emploi d'un salarié à domicile (`ci_saldom` et `saldom`, CGI art. 199 sexdecies, 3) : 1 500 € par membre du foyer âgé de plus de 65 ans au 31 décembre.
+
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
 
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
