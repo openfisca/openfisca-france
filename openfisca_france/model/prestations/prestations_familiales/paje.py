@@ -422,11 +422,8 @@ class paje_adoption(Variable):
 
         nbenf = famille('af_nbenf', period)
 
-        dates_limite_versement = famille.members('date_adoption', period).astype('datetime64[M]') + timedelta64(3, 'M')
         nb_enfants_eligibles = famille.sum(famille.members('est_enfant_dans_famille', period)
-                                * famille.members('adoption', period)
-                                * (datetime64(period.start) >= famille.members('date_adoption', period))
-                                * (datetime64(period.start) < dates_limite_versement)
+                                * enfant_adopte_mois_attribution_prime(famille.members, period)
                                 * (famille.members('age', period) < pfam.def_pac.enfants.age_limite))
         prime_adoption = round(100 * paje.paje_cm2.montant.prime_adoption * bmaf) / 100
 
@@ -461,12 +458,8 @@ class paje_adoption(Variable):
 
         eligible_prime_adoption = (base_ressources <= plafond_de_ressources)
 
-        dates_limite_versement = famille.members('date_adoption', period).astype('datetime64[M]') + timedelta64(3, 'M')
-
         nb_enfants_eligibles = famille.sum(famille.members('est_enfant_dans_famille', period)
-                                * famille.members('adoption', period)
-                                * (datetime64(period.start) >= famille.members('date_adoption', period))
-                                * (datetime64(period.start) < dates_limite_versement)
+                                * enfant_adopte_mois_attribution_prime(famille.members, period)
                                 * (famille.members('age', period) < pfam.def_pac.enfants.age_limite))
 
         return prime_adoption * eligible_prime_adoption * nb_enfants_eligibles
@@ -506,14 +499,29 @@ class paje_adoption(Variable):
 
         elig = (base_ressources <= plaf)
 
-        dates_limite_versement = famille.members('date_adoption', period).astype('datetime64[M]') + timedelta64(3, 'M')
         nb_enfants_eligibles = famille.sum(famille.members('est_enfant_dans_famille', period)
-                                * famille.members('adoption', period)
-                                * (datetime64(period.start) >= famille.members('date_adoption', period))
-                                * (datetime64(period.start) < dates_limite_versement)
+                                * enfant_adopte_mois_attribution_prime(famille.members, period)
                                 * (famille.members('age', period) < pfam.def_pac.enfants.age_limite))
 
         return prime_adoption * elig * nb_enfants_eligibles
+
+
+def enfant_adopte_mois_attribution_prime(individu, period):
+    '''
+    Vrai pour le premier mois où `adoption` est renseignée dans la fenêtre de versement
+    de la prime à l'adoption (mois de l'arrivée au foyer et les deux suivants,
+    CSS D. 531-2, II). La prime est due une fois par enfant adopté (CSS L. 531-2) :
+    renseigner `adoption` sur plusieurs mois de la fenêtre ne la multiplie pas.
+    '''
+    date_adoption = individu('date_adoption', period)
+    fin_fenetre = date_adoption.astype('datetime64[M]') + timedelta64(3, 'M')
+
+    def adoption_dans_fenetre(mois):
+        debut = datetime64(mois.start)
+        return individu('adoption', mois) * (debut >= date_adoption) * (debut < fin_fenetre)
+
+    deja_attribuee = adoption_dans_fenetre(period.last_month) + adoption_dans_fenetre(period.last_month.last_month)
+    return adoption_dans_fenetre(period) * not_(deja_attribuee)
 
 
 def paje_naissance_adoption(famille, parameters, period, nb_enfants, nb_enfants_eligibles, montant_prime):
