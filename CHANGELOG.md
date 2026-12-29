@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#2865](https://github.com/openfisca/openfisca-france/pull/2865)
+### 177.1.11 [#2865](https://github.com/openfisca/openfisca-france/pull/2865)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : toutes.
@@ -13,6 +13,17 @@
   - Si `date_naissance` n'est pas renseignée, l'âge au 1er janvier reste utilisé.
   - Ajoute des tests pour les personnes nées le 15/06/1960, le 31/12/1960 et le 01/01/1961, ainsi qu'un cas renseigné par l'âge seul.
   - Met à jour le test Leximpact `csg_retraite_01_retraite_taux_reduit_d2` : la personne, née le 24/12/1955, bénéficie désormais de l'abattement pour 2020, ce qui abaisse son RFR 2020 et donc le taux de CSG appliqué à ses pensions 2022 (RFR N-2).
+
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
 
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
