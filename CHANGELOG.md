@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#2867](https://github.com/openfisca/openfisca-france/pull/2867)
+### 177.1.11 [#2867](https://github.com/openfisca/openfisca-france/pull/2867)
 
 * Évolution du système socio-fiscal.
 * Périodes concernées : toutes.
@@ -14,6 +14,17 @@
   - Applique le seuil de versement des aides au logement (10 € pour les AL, 0 € pour l'APL) au montant obtenu après dégressivité et minoration forfaitaire de 5 €, et non plus avant (CCH, art. D. 823-16 pour le locatif ; D. 832-10, D. 832-24, D. 842-6 et D. 842-15 pour l'accession et les logements-foyers ; arrêté du 27 septembre 2019, art. 12). Des montants de 5 à 9 € étaient versés là où le texte prévoit 0 €.
   - Le seuil est désormais appliqué dans `aide_logement_montant_brut` ; `aide_logement_montant_brut_avant_degressivite` ne l'applique plus.
   - Met à jour les cas leximpact `csg_salaire_01_salarie_prive_1_SMIC_d3` et `ZZ_salarie_prive_cdd_1SMIC_effectifemployeur_3500` : l'ALS d'octobre à décembre 2024 (10,40 € avant minoration, 5,40 € après) passe sous le seuil et n'est plus versée ; la PPA de novembre et décembre 2024, qui intègre le forfait logement, augmente en conséquence.
+
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
 
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 

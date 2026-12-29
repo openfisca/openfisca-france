@@ -266,3 +266,65 @@
     f2dc: 4000
   output:
     csg_revenus_capital: -10000 * 0.092 - 4000 * 0.106
+
+- name: csg_plus_values_mobilieres_2025
+  description: Les plus-values mobilières (3VG) de 2025 sont des revenus du patrimoine, soumis à la CSG à 10,6 % (LFSS 2026, art. 12)
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    f3vg: 10000
+  output:
+    csg_revenus_capital: -10000 * 0.106
+    prelevements_sociaux_revenus_capital: -10000 * (0.106 + 0.005 + 0.075)
+
+- name: csg_plus_values_mobilieres_2024
+  description: Les plus-values mobilières (3VG) de 2024 restent soumises à la CSG à 9,2 %
+  period: 2024
+  absolute_error_margin: 0.5
+  input:
+    f3vg: 10000
+  output:
+    csg_revenus_capital: -10000 * 0.092
+
+- name: csg_rente_viagere_titre_onereux_2025
+  description: La fraction imposable des rentes viagères à titre onéreux (1AW) de 2025 est soumise à la CSG à 10,6 %
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    f1aw: 10000
+  output:
+    csg_revenus_capital: -10000 * 0.7 * 0.106
+
+- name: csg_revenus_restant_a_9_2_en_2025
+  description: Dividendes prélevés à la source (2DC), gains de retrait de PEA (3VT), plus-values immobilières (3VZ) et revenus fonciers (4BA) de 2025 restent soumis à la CSG à 9,2 %
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    f2dc: 1000
+    f3vt: 2000
+    f3vz: 3000
+    f4ba: 4000
+  output:
+    csg_revenus_capital: -10000 * 0.092
+
+- name: csg_capital_mixte_2025
+  description: Montant de CSG en 2025 sur un foyer cumulant plus-values mobilières (3VG) et dividendes (2DC)
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    f3vg: 10000
+    f2dc: 4000
+  output:
+    csg_revenus_capital: -10000 * 0.106 - 4000 * 0.092
+
+- name: csg_autres_gains_2025
+  description: Profits sur instruments financiers (3PI), actifs numériques (3AN) et gains de levée d'options (3VD, 3VJ) de 2025 soumis à la CSG à 10,6 %
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    f3pi: 1000
+    f3an: 2000
+    f3vd: 3000
+    f3vj: 4000
+  output:
+    csg_revenus_capital: -10000 * 0.106
