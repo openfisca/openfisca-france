@@ -164,3 +164,70 @@
     abat_spe: 0
     rni: 54000
     impot_revenu_restant_a_payer: -3455
+
+# Condition d'âge appréciée au 31 décembre de l'année d'imposition
+# (BOI-IR-BASE-40, § 10) : en 2025, l'abattement est ouvert aux personnes nées
+# en 1960 ou avant. Échelle 2025 : 2 822 € si le revenu net global n'excède pas
+# 17 670 €. Attendus (rni) vérifiés contre le simulateur officiel 2026 (revenus
+# 2025) : 7 978 € pour une personne née en 1960, 10 800 € pour une personne née
+# en 1961.
+
+- name: "abat_spe - Personne seule née le 15/06/1960 : 65 ans au 31/12/2025, l'abattement s'applique"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    foyer_fiscal:
+      declarants: [1]
+    individus:
+      1:
+        date_naissance: '1960-06-15'
+        retraite_imposable: 12000
+    familles:
+      famille_0:
+        parents: [1]
+    menages:
+      menage_0:
+        personne_de_reference: [1]
+  output:
+    abat_spe: 2822
+    rni: 7978
+
+- name: "abat_spe - Personne seule née le 31/12/1960 : 65 ans au 31/12/2025, l'abattement s'applique"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    foyer_fiscal:
+      declarants: [1]
+    individus:
+      1:
+        date_naissance: '1960-12-31'
+        retraite_imposable: 12000
+    familles:
+      famille_0:
+        parents: [1]
+    menages:
+      menage_0:
+        personne_de_reference: [1]
+  output:
+    abat_spe: 2822
+    rni: 7978
+
+- name: "abat_spe - Personne seule née le 01/01/1961 : 64 ans au 31/12/2025, pas d'abattement"
+  period: 2025
+  absolute_error_margin: 0.5
+  input:
+    foyer_fiscal:
+      declarants: [1]
+    individus:
+      1:
+        date_naissance: '1961-01-01'
+        retraite_imposable: 12000
+    familles:
+      famille_0:
+        parents: [1]
+    menages:
+      menage_0:
+        personne_de_reference: [1]
+  output:
+    abat_spe: 0
+    rni: 10800

@@ -3636,15 +3636,42 @@ class abat_spe(Variable):
         - pour enfants à charge ayant fondé un foyer distinct.
         '''
 
-        # Âge déclarant·e principal·e
+        # Âge déclarant·e principal·e (au 1er janvier, sert à repérer un·e
+        # déclarant·e présent·e)
         age_declarant = foyer_fiscal.declarant_principal('age', period.first_month)
 
         # Titulaire d'une pension pour une invalidité d'au moins 40 % ou d'une carte
         # d'invalidité d'au moins 80%
         declarant_invalide = foyer_fiscal('caseP', period)
 
-        # Âge conjoint·e
+        # Âge conjoint·e (au 1er janvier, sert à repérer un·e conjoint·e présent·e)
         age_conjoint = foyer_fiscal.conjoint('age', period.first_month)
+
+        # La condition d'âge s'apprécie au 31 décembre de l'année d'imposition
+        # (BOI-IR-BASE-40, § 10) : sont concernées les personnes nées au plus
+        # tard en (année - 65). Sans date de naissance, on retient l'âge au
+        # 1er décembre.
+        decembre = period.first_month.offset(11)
+        age_declarant_31_decembre = foyer_fiscal.declarant_principal('age', decembre)
+        age_conjoint_31_decembre = foyer_fiscal.conjoint('age', decembre)
+        if foyer_fiscal.members.get_holder('date_naissance').get_known_periods():
+            annee = period.start.year
+            annee_naissance_declarant = foyer_fiscal.declarant_principal('date_naissance', period).astype('datetime64[Y]').astype(int) + 1970
+            annee_naissance_conjoint = foyer_fiscal.conjoint('date_naissance', period).astype('datetime64[Y]').astype(int) + 1970
+            # L'âge au 1er décembre n'a qu'un an de retard sur l'âge atteint dans
+            # l'année pour les personnes nées en décembre après le 1er : on ne
+            # retient la date de naissance que dans ce cas, ce qui laisse
+            # inchangées les personnes dont seul l'âge est renseigné.
+            age_declarant_31_decembre = where(
+                annee - annee_naissance_declarant == age_declarant_31_decembre + 1,
+                age_declarant_31_decembre + 1,
+                age_declarant_31_decembre,
+                )
+            age_conjoint_31_decembre = where(
+                annee - annee_naissance_conjoint == age_conjoint_31_decembre + 1,
+                age_conjoint_31_decembre + 1,
+                age_conjoint_31_decembre,
+                )
 
         # Conjoint·e titulaire d'une pension ou d'une carte d'invalidité (vivant ou
         # décédé l'année de perception des revenus)
@@ -3674,8 +3701,8 @@ class abat_spe(Variable):
         # (True + True = True), ce qui comptait un couple éligible comme
         # un seul contribuable et empêchait le doublement.
         foyers_eligibles = (
-            (((age_declarant >= 65) | declarant_invalide) & (age_declarant > 0)).astype(int)
-            + (((age_conjoint >= 65) | conjoint_invalide) & (age_conjoint > 0)).astype(int)
+            (((age_declarant_31_decembre >= 65) | declarant_invalide) & (age_declarant > 0)).astype(int)
+            + (((age_conjoint_31_decembre >= 65) | conjoint_invalide) & (age_conjoint > 0)).astype(int)
             )
 
         # Vecteur de montants d'abattement pour personnes âges ou invalides
