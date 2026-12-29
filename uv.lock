@@ -689,7 +689,7 @@ web-api = [
 
 [[package]]
 name = "openfisca-france"
-version = "177.1.9"
+version = "177.1.10"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
