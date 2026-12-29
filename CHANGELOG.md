@@ -1,6 +1,6 @@
 # Changelog
 
-### 177.1.10 [#2870](https://github.com/openfisca/openfisca-france/pull/2870)
+### 177.1.11 [#2870](https://github.com/openfisca/openfisca-france/pull/2870)
 
 * Correction d'une erreur de calcul.
 * Périodes concernées : toutes.
@@ -10,6 +10,17 @@
   - `tests/leximpact/2024/` (13 cas types de couples biactifs : `aide_logement_base_ressources` diminuée de 100 €)
 * Détails :
   - `aide_logement_biactivite` compare à 12 fois la BMAF les revenus professionnels de chaque conjoint sur la période de référence, et non le salaire d'un seul mois (CCH R. 822-7 et R. 822-3) : année glissante du 13e au 2e mois précédent pour les salaires et N-2 pour les revenus déclarés à partir de 2021, comme `aide_logement_base_ressources_individu` ; année N-2 complète avant 2021.
+
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
 
 ### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
 
