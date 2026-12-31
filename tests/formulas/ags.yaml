@@ -21,3 +21,11 @@
     salaire_de_base: 1500
   output:
     ags: -1500 * 0.15 / 100
+
+- period: 2024-07
+  name: AGS Juillet 2024
+  relative_error_margin: 0.001
+  input:
+    salaire_de_base: 1500
+  output:
+    ags: -1500 * 0.25 / 100
