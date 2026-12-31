@@ -1,5 +1,20 @@
 # Changelog
 
+### 177.1.11 [#2883](https://github.com/openfisca/openfisca-france/pull/2883)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : depuis 2011.
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/ir.py`
+  - `tests/formulas/cehr_lissage.yaml`
+* Détails :
+  - Corrige le lissage de la contribution exceptionnelle sur les hauts revenus : les seuils
+    des deux années précédentes sont inclusifs, la moyenne n’est plus arrondie prématurément
+    et la cotisation est arrondie après doublement (CGI, articles 223 sexies et 1657).
+  - Le lissage reste désactivé par défaut. Si l’un des deux revenus fiscaux de référence
+    antérieurs est nul ou absent, le modèle conserve le calcul de droit commun, faute de
+    pouvoir distinguer ces deux situations.
+
 ### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
 
 * Évolution du système socio-fiscal.

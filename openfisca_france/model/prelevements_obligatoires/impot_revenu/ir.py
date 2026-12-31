@@ -2317,20 +2317,28 @@ class contribution_exceptionnelle_hauts_revenus(Variable):
 
         Par exception, un mécanisme de lissage est applicable lorsque les 3 conditions
         cumulatives suivantes sont réunies (art. 223 sexies, II du CGI) :
-        1. les RFR des deux années précédentes (N-1 et N-2) sont inférieurs au premier seuil
-           d'imposition à la CEHR ;
+        1. le RFR de chacune des deux années précédentes (N-1 et N-2) « n'a pas excédé » le
+           premier seuil d'imposition à la CEHR, c'est-à-dire lui est inférieur ou égal :
+           le seuil est inclusif (BOFiP BOI-IR-CHR § 140) ;
         2. le RFR de l'année N est supérieur à une fois et demie la moyenne des RFR N-1 et N-2 ;
         3. le foyer fiscal a été soumis à l'IR en France pour plus de la moitié de son RFR
            « mondial » au titre des années N-1 et N-2 (indication portée en case 8TD).
 
-        En cas de lissage, la cotisation est :
+        En cas de lissage (BOFiP BOI-IR-CHR § 190-210), la cotisation est :
           CEHR(revenu_ordinaire) + 2 × (CEHR(assiette_lissage) − CEHR(revenu_ordinaire))
         où :
-          revenu_ordinaire = moyenne(RFR N-1, RFR N-2)
-          assiette_lissage = revenu_ordinaire + (RFR N − revenu_ordinaire) / 2
+          moyenne = (RFR N-1 + RFR N-2) / 2
+          revenu_ordinaire = moyenne arrondie à l'euro
+          assiette_lissage = moyenne + (RFR N − moyenne) / 2, arrondie à l'euro
 
-        Tous les montants sont arrondis à l'euro selon l'article 1657 du CGI (arrondi
-        à l'euro le plus proche, 0,5 arrondi à l'euro supérieur).
+        La base lissée et la cotisation sont arrondies à l'euro selon l'article 1657 du CGI
+        (arrondi à l'euro le plus proche, 0,5 arrondi à l'euro supérieur), chacune une seule
+        fois : aucun arrondi n'intervient sur la moyenne avant formation de la base, ni sur
+        les cotisations avant leur doublement (BOFiP BOI-IR-CHR § 110 et § 190-210).
+
+        L'historique doit être connu : les RFR de N-1 et N-2 proviennent d'inputs explicites.
+        Le modèle ne distingue pas un RFR absent d'un RFR nul, et un historique nul ne justifie
+        pas le lissage (art. 223 sexies, II, al. 3 ; BOFiP § 150) : il retombe sur le droit commun.
 
         Note : les règles spécifiques de changement de composition du foyer fiscal
         entre les années N-2 et N ne sont pas prises en compte ici.
@@ -2354,27 +2362,41 @@ class contribution_exceptionnelle_hauts_revenus(Variable):
             bareme.maries_ou_pacses.thresholds[1],
             )
 
-        condition_1 = (rfr_n1 < seuil_lissage) & (rfr_n2 < seuil_lissage)
+        # « n'a pas excédé » se lit « inférieur ou égal » : le seuil est inclusif
+        # (BOFiP BOI-IR-CHR § 140). Un historique nul ou absent ne l'établit pas.
+        historique_connu = (rfr_n1 > 0) & (rfr_n2 > 0)
+        condition_1 = historique_connu & (rfr_n1 <= seuil_lissage) & (rfr_n2 <= seuil_lissage)
         condition_2 = rfr >= 1.5 * ((rfr_n1 + rfr_n2) / 2)
         condition_3 = invert(foyer_fiscal('f8td', period))
 
         lissage = appliquer_lissage * condition_1 * condition_2 * condition_3
 
-        revenu_ordinaire = arrondi_fiscal((rfr_n1 + rfr_n2) / 2)
-        revenu_exceptionnel = rfr - revenu_ordinaire
-        assiette_lissage = arrondi_fiscal(revenu_ordinaire + revenu_exceptionnel / 2)
+        # Base lissée : formée sur la moyenne exacte puis arrondie une seule fois
+        # (art. 1657, 1, al. 1 ; BOFiP § 190-210). Arrondir la moyenne avant de
+        # former la base ajouterait un arrondi que le texte ne prévoit pas.
+        moyenne = (rfr_n1 + rfr_n2) / 2
+        revenu_ordinaire = arrondi_fiscal(moyenne)
+        revenu_exceptionnel = rfr - moyenne
+        assiette_lissage = arrondi_fiscal(moyenne + revenu_exceptionnel / 2)
 
         cehr_ordinaire = where(
             celibataire_ou_assimile,
-            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(revenu_ordinaire)),
-            arrondi_fiscal(bareme.maries_ou_pacses.calc(revenu_ordinaire)),
+            bareme.celibataire_ou_assimile.calc(revenu_ordinaire, round_base_decimals = 2),
+            bareme.maries_ou_pacses.calc(revenu_ordinaire, round_base_decimals = 2),
             )
         cehr_assiette_lissage = where(
             celibataire_ou_assimile,
-            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(assiette_lissage)),
-            arrondi_fiscal(bareme.maries_ou_pacses.calc(assiette_lissage)),
+            bareme.celibataire_ou_assimile.calc(assiette_lissage, round_base_decimals = 2),
+            bareme.maries_ou_pacses.calc(assiette_lissage, round_base_decimals = 2),
             )
-        cotisation_lissage = cehr_ordinaire + (cehr_assiette_lissage - cehr_ordinaire) * 2
+
+        # BOI-IR-CHR § 200 : cotisation = cotisation du revenu ordinaire + double de
+        # la cotisation de la base lissée. L'arrondi de l'art. 1657 n'intervient
+        # qu'une fois, sur la cotisation finale : arrondir 0,30 € avant de le
+        # doubler donnerait 0 € là où le texte donne 1 € (0,60 €).
+        cotisation_lissage = arrondi_fiscal(
+            cehr_ordinaire + (cehr_assiette_lissage - cehr_ordinaire) * 2
+            )
 
         return where(lissage, cotisation_lissage, cotisation_droit_commun)
 

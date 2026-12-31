@@ -1,0 +1,173 @@
+# CGI art. 223 sexies, II : lissage de la contribution exceptionnelle sur les
+# hauts revenus. Deux points de droit sont exercés ici :
+# - le II, al. 2 ouvre le lissage lorsque le RFR de chacune des deux années
+#   précédentes « n'a pas excédé » le seuil, soit un seuil inclusif
+#   (BOFiP BOI-IR-CHR § 140 : « inférieur ou égal au seuil d'imposition ») ;
+# - le II, al. 1 et le BOFiP § 190-210 doublent la cotisation calculée sur la
+#   base lissée sans arrondi intermédiaire : l'arrondi de l'art. 1657, 1
+#   n'intervient qu'une fois, sur la cotisation finale.
+
+# --- Seuil inclusif, personne seule (RFR N-1 = N-2 = 250 000 €) -------------
+- name: CEHR lissage - personne seule, RFR 2021 et 2022 au seuil inclusif de 250 000 €
+  period: 2023
+  input:
+    rfr:
+      2021: 250_000
+      2022: 250_000
+      2023: 650_000
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # moyenne 250 000 ; base lissée 250 000 + (650 000 - 250 000) / 2 = 450 000 ;
+    # 3 % de (450 000 - 250 000) = 6 000 €, doublé = 12 000 €.
+    contribution_exceptionnelle_hauts_revenus: 12_000
+
+- name: CEHR lissage - personne seule, RFR 2021 et 2022 juste sous le seuil de 250 000 €
+  period: 2023
+  input:
+    rfr:
+      2021: 249_999
+      2022: 249_999
+      2023: 650_000
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # moyenne 249 999 ; base lissée 450 000,5 arrondie à 450 001 ;
+    # 2 x 3 % de 200 001 = 12 000,06 €, arrondi final 12 000 €.
+    contribution_exceptionnelle_hauts_revenus: 12_000
+
+- name: CEHR lissage - personne seule, RFR 2021 et 2022 juste au-dessus du seuil, pas de lissage
+  period: 2023
+  input:
+    rfr:
+      2021: 250_001
+      2022: 250_001
+      2023: 650_000
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # 3 % de 250 000 + 4 % de 150 000 = 13 500 €.
+    contribution_exceptionnelle_hauts_revenus: 13_500
+
+# --- Arrondi de la cotisation doublée --------------------------------------
+- name: CEHR lissage - base lissée de 250 010 €, cotisation doublée de 0,60 €
+  period: 2023
+  input:
+    rfr:
+      2021: 100_000
+      2022: 100_000
+      2023: 400_020
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # base 100 000 + 150 010 = 250 010 ; 0,30 € x 2 = 0,60 € -> 1 €.
+    contribution_exceptionnelle_hauts_revenus: 1
+
+- name: CEHR lissage - base lissée de 250 008 €, cotisation doublée de 0,48 €
+  period: 2023
+  input:
+    rfr:
+      2021: 100_000
+      2022: 100_000
+      2023: 400_016
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # base 100 000 + 150 008 = 250 008 ; 0,24 € x 2 = 0,48 € -> 0 €.
+    contribution_exceptionnelle_hauts_revenus: 0
+
+- name: CEHR lissage - base lissée de 250 009 €, cotisation doublée de 0,54 €
+  period: 2023
+  input:
+    rfr:
+      2021: 100_000
+      2022: 100_000
+      2023: 400_018
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # base 100 000 + 150 009 = 250 009 ; 0,27 € x 2 = 0,54 € -> 1 €.
+    contribution_exceptionnelle_hauts_revenus: 1
+
+- name: CEHR lissage - moyenne en demi-euro, base lissée arrondie une seule fois
+  period: 2023
+  input:
+    rfr:
+      2021: 100_000
+      2022: 100_001
+      2023: 400_848
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # moyenne exacte 100 000,5 ; base exacte (400 848 + 100 000,5) / 2 = 250 424,25
+    # arrondie à 250 424 ; 0,03 € x 424 x 2 = 25,44 € -> 25 €.
+    # Arrondir la moyenne avant de former la base donnerait 250 424,5, soit
+    # une base de 250 425 et une cotisation de 25,50 € -> 26 €.
+    contribution_exceptionnelle_hauts_revenus: 25
+
+# --- Seuil inclusif, couple soumis à imposition commune --------------------
+- name: CEHR lissage - couple, RFR 2021 et 2022 au seuil inclusif de 500 000 €
+  period: 2023
+  input:
+    individus:
+      parent1:
+        statut_marital: marie
+      parent2:
+        statut_marital: marie
+    foyer_fiscal:
+      declarants: [parent1, parent2]
+      rfr:
+        2021: 500_000
+        2022: 500_000
+        2023: 1_300_000
+      contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # moyenne 500 000 ; base lissée 900 000 ; 3 % de 400 000 = 12 000 €, doublé.
+    contribution_exceptionnelle_hauts_revenus: 24_000
+
+- name: CEHR lissage - couple, RFR 2021 et 2022 juste au-dessus du seuil, pas de lissage
+  period: 2023
+  input:
+    individus:
+      parent1:
+        statut_marital: marie
+      parent2:
+        statut_marital: marie
+    foyer_fiscal:
+      declarants: [parent1, parent2]
+      rfr:
+        2021: 500_001
+        2022: 500_001
+        2023: 1_300_000
+      contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # 3 % de 500 000 + 4 % de 300 000 = 27 000 €.
+    contribution_exceptionnelle_hauts_revenus: 27_000
+
+# --- Activation, historique et case 8TD ------------------------------------
+- name: CEHR - lissage non demandé, la CEHR de droit commun est inchangée
+  period: 2023
+  input:
+    rfr:
+      2021: 100_000
+      2022: 100_000
+      2023: 400_020
+  output:
+    # Le lissage reste optionnel : sans demande explicite, 3 % de 150 020 = 4 501 €.
+    contribution_exceptionnelle_hauts_revenus: 4_501
+
+- name: CEHR lissage - case 8TD cochée, condition de résidence non remplie
+  period: 2023
+  input:
+    rfr:
+      2021: 100_000
+      2022: 100_000
+      2023: 400_020
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+    f8td: true
+  output:
+    contribution_exceptionnelle_hauts_revenus: 4_501
+
+- name: CEHR lissage - historique absent, aucun lissage déduit de RFR inconnus
+  period: 2023
+  input:
+    rfr:
+      2023: 650_000
+    contribution_exceptionnelle_hauts_revenus_appliquer_lissage: true
+  output:
+    # Sans RFR 2021 et 2022, l'historique n'est pas établi : droit commun,
+    # 3 % de 250 000 + 4 % de 150 000 = 13 500 €.
+    contribution_exceptionnelle_hauts_revenus: 13_500
