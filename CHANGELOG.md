@@ -1,5 +1,50 @@
 # Changelog
 
+### 177.1.11 [#2882](https://github.com/openfisca/openfisca-france/pull/2882)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : depuis 2011.
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/ir.py`
+  - `tests/formulas/cehr_arrondi_demi_euro.yaml`
+* Détails :
+  - Préserve les centimes des tranches de la contribution exceptionnelle sur les hauts revenus
+    avant l’arrondi fiscal à l’euro (CGI, articles 223 sexies et 1657).
+  - Pour une personne seule dont la base arrondie est de 478 550 € en 2023, la contribution
+    de 6 856,50 € est arrondie à 6 857 € au lieu de 6 856 €.
+
+### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : du 01/01/2025 au 31/12/2025.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/contributions_sociales/capital`
+  - `parameters/taxation_capital/prelevements_sociaux/csg/taux_global/revenus_du_patrimoine.yaml`
+* Détails :
+  - Applique la CSG au taux de 10,6 % (au lieu de 9,2 %) aux revenus du patrimoine de 2025, hors revenus fonciers : plus-values mobilières et gains divers, plus-values professionnelles à long terme, gains de levée d'options, rentes viagères à titre onéreux. L'[article 12 de la LFSS pour 2026](https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000053226452) relève ce taux dès l'imposition des revenus de 2025, alors que le modèle ne l'appliquait qu'à partir de 2026.
+  - Les produits de placement de 2025, les revenus fonciers et les plus-values immobilières restent à 9,2 %.
+
+### 177.1.9 [#2863](https://github.com/openfisca/openfisca-france/pull/2863)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/07/2024.
+* Zones impactées :
+  - `parameters/prelevements_sociaux/cotisations_regime_assurance_chomage/ags/employeur/ags.yaml`
+* Détails :
+  - Met à jour le taux de cotisation AGS (évolution au 1er juillet 2024)
+
+### 177.1.8 [#2859](https://github.com/openfisca/openfisca-france/pull/2859)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : à partir du 01/01/2018.
+* Zones impactées :
+  - `prelevements_obligatoires/prelevements_sociaux/cotisations_sociales/travail_prive.py`
+  - `tests/formulas/`
+  - `tests/leximpact/2024`
+* Détails :
+  - Corrige le calcul du plafond de la Sécurité sociale depuis 2018 : il tient compte du nombre réel de jours du mois plutôt que d’une base fixe de 30 jours (ancienne règle dite "des trentièmes"). Un mois de février entièrement travaillé ne réduit donc plus le plafond.
+  -  Met à jour les tests concernés.
+
 ### 177.1.7 [#2853](https://github.com/openfisca/openfisca-france/pull/2853)
 
 * Correction d'un crash.
