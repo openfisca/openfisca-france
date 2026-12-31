@@ -2390,10 +2390,14 @@ class contribution_exceptionnelle_hauts_revenus_sans_lissage(Variable):
         celibataire_ou_assimile = invert(foyer_fiscal('maries_ou_pacses', period))
         bareme = parameters(period).impot_revenu.contributions_exceptionnelles.contribution_exceptionnelle_hauts_revenus
 
+        # Base en euros entiers et taux en pourcents entiers : chaque tranche
+        # vaut un nombre exact de centimes. Rétablir ces centimes avant l'unique
+        # arrondi fiscal : calc() sans précision peut produire 6 856,499…
+        # à la place de 6 856,50 €, et donc arrondir un demi-euro vers le bas.
         return where(
             celibataire_ou_assimile,
-            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(rfr)),
-            arrondi_fiscal(bareme.maries_ou_pacses.calc(rfr)),
+            arrondi_fiscal(bareme.celibataire_ou_assimile.calc(rfr, round_base_decimals = 2)),
+            arrondi_fiscal(bareme.maries_ou_pacses.calc(rfr, round_base_decimals = 2)),
             )
 
 

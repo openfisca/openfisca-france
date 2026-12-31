@@ -1,5 +1,18 @@
 # Changelog
 
+### 177.1.11 [#2882](https://github.com/openfisca/openfisca-france/pull/2882)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : depuis 2011.
+* Zones impactées :
+  - `openfisca_france/model/prelevements_obligatoires/impot_revenu/ir.py`
+  - `tests/formulas/cehr_arrondi_demi_euro.yaml`
+* Détails :
+  - Préserve les centimes des tranches de la contribution exceptionnelle sur les hauts revenus
+    avant l’arrondi fiscal à l’euro (CGI, articles 223 sexies et 1657).
+  - Pour une personne seule dont la base arrondie est de 478 550 € en 2023, la contribution
+    de 6 856,50 € est arrondie à 6 857 € au lieu de 6 856 €.
+
 ### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
 
 * Évolution du système socio-fiscal.

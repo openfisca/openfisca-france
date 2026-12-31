@@ -1,0 +1,48 @@
+# CGI art. 223 sexies I et art. 1657, 1 : la base et la cotisation
+# sont arrondies à l'euro le plus proche, 0,50 étant compté pour 1.
+- name: CEHR - RFR arrondi à 478 550 €, cotisation à 6 856,50 € avant arrondi
+  period: 2023
+  input:
+    rfr: 478549.72
+  output:
+    contribution_exceptionnelle_hauts_revenus: 6857
+
+- name: CEHR - après arrondi de la base, cotisation à 1,47 €
+  period: 2023
+  input:
+    rfr: 250049.49
+  output:
+    contribution_exceptionnelle_hauts_revenus: 1
+
+- name: CEHR - après arrondi de la base, cotisation à 1,50 €
+  period: 2023
+  input:
+    rfr: 250049.50
+  output:
+    contribution_exceptionnelle_hauts_revenus: 2
+
+- name: CEHR - après arrondi de la base, cotisation à 1,53 €
+  period: 2023
+  input:
+    rfr: 250050.50
+  output:
+    contribution_exceptionnelle_hauts_revenus: 2
+
+- name: CEHR - couple, cotisation à 1 099,50 € avant arrondi
+  period: 2023
+  input:
+    individus:
+      parent1: {}
+      parent2: {}
+    foyer_fiscal:
+      declarants: [parent1, parent2]
+      rfr: 536650
+  output:
+    contribution_exceptionnelle_hauts_revenus: 1100
+
+- name: CEHR - tranche à 4 %, cotisation à 7 500,52 € avant arrondi
+  period: 2023
+  input:
+    rfr: 500013
+  output:
+    contribution_exceptionnelle_hauts_revenus: 7501
