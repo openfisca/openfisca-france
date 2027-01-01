@@ -1,5 +1,13 @@
 # Changelog
 
+### 177.1.11 [#2884](https://github.com/openfisca/openfisca-france/pull/2884)
+
+* Évolution du système socio-fiscal.
+* Périodes concernées : toutes.
+* Zones impactées : `prestations/aides_logement`.
+* Détails :
+  - Plafonne la déduction forfaitaire de frais professionnels aux rémunérations de chaque personne pour le calcul des aides au logement. Le minimum forfaitaire ne crée plus de ressource négative lorsque ces rémunérations sont faibles.
+
 ### 177.1.10 [#2881](https://github.com/openfisca/openfisca-france/pull/2881)
 
 * Évolution du système socio-fiscal.
