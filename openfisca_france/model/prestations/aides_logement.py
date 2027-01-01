@@ -699,6 +699,7 @@ class aide_logement_base_ressources_individu(Variable):
 
         P = parameters(period.n_2).impot_revenu.calcul_revenus_imposables.deductions
         abattement_forfaitaire = round_(min_(max_(P.abatpro.taux * revenu_assimile_salaire, P.abatpro.min), P.abatpro.max))
+        abattement_forfaitaire = min_(abattement_forfaitaire, max_(0, revenu_assimile_salaire))
 
         abattement_frais_pro = where(frais_reels > abattement_forfaitaire, frais_reels, abattement_forfaitaire)
 
@@ -741,6 +742,7 @@ class aide_logement_base_ressources_individu(Variable):
         P = parameters(period.n_2).impot_revenu.calcul_revenus_imposables.deductions
         abattement_minimum = where(chomeur_longue_duree, P.abatpro.min2, P.abatpro.min)
         abattement_forfaitaire = round_(min_(max_(P.abatpro.taux * revenu_assimile_salaire, abattement_minimum), P.abatpro.max))
+        abattement_forfaitaire = min_(abattement_forfaitaire, max_(0, revenu_assimile_salaire))
 
         abattement_frais_pro = where(frais_reels > abattement_forfaitaire, frais_reels, abattement_forfaitaire)
 

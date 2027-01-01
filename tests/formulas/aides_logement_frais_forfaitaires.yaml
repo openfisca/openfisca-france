@@ -16,16 +16,40 @@
 
 - name: Aides au logement - le plafond du forfait ne porte ni sur les frais réels ni sur les revenus non salariés
   period: 2024-10
+  # Témoins techniques de portée, et non validation du traitement juridique
+  # des déficits. Le dernier cas isole des frais entre le salaire et le minimum.
   absolute_error_margin: 0.01
   input:
     salaire_imposable:
-      year:2023-09:1: [300, 300, 12000]
+      year:2023-09:1: [300, 300, 12000, 300]
     frais_reels:
-      2023: [600, 0, 1500]
+      2023: [600, 0, 1500, 400]
     rpns_imposables:
-      2022: [0, -200, 0]
-    aide_logement_condition_neutralisation: [false, false, false]
-    aide_logement_abattement_revenus_activite_professionnelle: [false, false, false]
-    aide_logement_abattement_indemnites_chomage: [false, false, false]
+      2022: [0, -200, 0, 0]
+    aide_logement_condition_neutralisation: [false, false, false, false]
+    aide_logement_abattement_revenus_activite_professionnelle: [false, false, false, false]
+    aide_logement_abattement_indemnites_chomage: [false, false, false, false]
   output:
-    aide_logement_base_ressources_individu: [-300, -200, 10500]
+    aide_logement_base_ressources_individu: [-300, -200, 10500, -100]
+
+- name: Aides au logement - minimum forfaitaire plafonné avant la réforme de 2018
+  period: 2017-10
+  input:
+    salaire_imposable:
+      2015: 300
+    aide_logement_condition_neutralisation: false
+    aide_logement_abattement_revenus_activite_professionnelle: false
+    aide_logement_abattement_indemnites_chomage: false
+  output:
+    aide_logement_base_ressources_individu: 0
+
+- name: Aides au logement - minimum forfaitaire plafonné sur les ressources de N-2
+  period: 2020-12
+  input:
+    salaire_imposable:
+      2018: 300
+    aide_logement_condition_neutralisation: false
+    aide_logement_abattement_revenus_activite_professionnelle: false
+    aide_logement_abattement_indemnites_chomage: false
+  output:
+    aide_logement_base_ressources_individu: 0
