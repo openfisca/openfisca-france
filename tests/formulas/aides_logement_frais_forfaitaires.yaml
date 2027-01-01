@@ -1,0 +1,31 @@
+- name: Aides au logement - la déduction forfaitaire ne peut dépasser la rémunération individuelle
+  period: 2024-10
+  # CCH R. 822-4 I et CGI art. 83, 3° : minimum de 495 € pour 2023,
+  # plafonné au revenu de chaque personne. Ressources de septembre 2023 à août 2024.
+  absolute_error_margin: 0.01
+  input:
+    salaire_imposable:
+      year:2023-09:1: [354.63, 0, 300, 300, 495, 496, 12000, 0]
+    chomage_imposable:
+      year:2023-09:1: [0, 354.63, 100, 300, 0, 0, 0, 0]
+    aide_logement_condition_neutralisation: [false, false, false, false, false, false, false, false]
+    aide_logement_abattement_revenus_activite_professionnelle: [false, false, false, false, false, false, false, false]
+    aide_logement_abattement_indemnites_chomage: [false, false, false, false, false, false, false, false]
+  output:
+    aide_logement_base_ressources_individu: [0, 0, 0, 105, 0, 1, 10800, 0]
+
+- name: Aides au logement - le plafond du forfait ne porte ni sur les frais réels ni sur les revenus non salariés
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    salaire_imposable:
+      year:2023-09:1: [300, 300, 12000]
+    frais_reels:
+      2023: [600, 0, 1500]
+    rpns_imposables:
+      2022: [0, -200, 0]
+    aide_logement_condition_neutralisation: [false, false, false]
+    aide_logement_abattement_revenus_activite_professionnelle: [false, false, false]
+    aide_logement_abattement_indemnites_chomage: [false, false, false]
+  output:
+    aide_logement_base_ressources_individu: [-300, -200, 10500]

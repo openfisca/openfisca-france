@@ -649,6 +649,9 @@ class aide_logement_base_ressources_individu(Variable):
 
         P = parameters(period.last_year).impot_revenu.calcul_revenus_imposables.deductions
         abattement_forfaitaire = round_(min_(max_(P.abatpro.taux * revenu_assimile_salaire, P.abatpro.min), P.abatpro.max))
+        # CCH R. 822-4, I et CGI art. 83, 3° : le minimum forfaitaire est
+        # plafonné aux rémunérations de chaque personne, avant répartition entre salaire et chômage.
+        abattement_forfaitaire = min_(abattement_forfaitaire, max_(0, revenu_assimile_salaire))
 
         abattement_frais_pro = where(frais_reels > abattement_forfaitaire, frais_reels, abattement_forfaitaire)
 
